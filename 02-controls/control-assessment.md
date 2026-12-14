@@ -1,0 +1,18 @@
+# Control Assessment & Gap Summary
+
+Design Effectiveness (is the control defined and appropriate?) and Operating Effectiveness (is it working in practice?) are rated separately. All ISO 27001:2022 and SOC 2 TSC mappings are paraphrased and marked **`verify`**.
+
+| Control ID | Control Name | Risk ID(s) | Design | Operating | Gap ID | Gap Summary | Evidence Required | Framework Mapping (Verify) |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **C-01** | Multi-Factor Authentication (MFA) | R-01 | Partial | Partial (~70% GitHub) | **G-01** | MFA enforced on Google (`F-03`) but optional on GitHub (`F-09`). | [EV-01_MFA_Enforced.png](../09-evidence/EV-01_MFA_Enforced.png) (mock target); GitHub org settings | ISO A.8.5 (verify); SOC 2 CC6.1 (verify) |
+| **C-02** | Asset Inventory | R-04 | Partial | Not implemented | **G-02** | Inventory covers laptops only and is 8 months old (`F-11`). | Dated asset export with owners (cloud + endpoints) | ISO A.5.9 (verify); SOC 2 CC6.1 (verify) |
+| **C-03** | Backups & Restore Testing | R-05, R-06 | Partial | Not implemented | **G-03** | Daily backups exist (`F-12`) but never tested; 24h frequency misses 1h RPO (`F-22`). | Restore test record; PITR config | ISO A.8.13 (verify); SOC 2 A1.2 (verify) |
+| **C-04** | Access Reviews & Offboarding | R-07 | Not implemented | Not implemented | **G-04** | No scheduled reviews; email offboarding; 2 ex-contractors retain GitHub (`F-13`). | Signed quarterly review log; offboarding checklist | ISO A.5.15, A.5.16, A.5.18 (verify); SOC 2 CC6.2, CC6.3 (verify) |
+| **C-05** | Security Awareness & Phishing | R-08 | Partial | Partial (60%) | **G-05** | Training at 60%; no phishing simulations (`F-14`). | LMS completion report (≥95%); phishing sim results | ISO A.6.3 (verify); SOC 2 CC1.4 (verify) |
+| **C-06** | Token & Secret Hygiene | R-02 | Not implemented | Not implemented | **G-06** | PATs never expire; secrets/PATs stored in CI variables (`F-05`, `F-10`). | Token expiry policy; secret scanner enabled | ISO A.8.24 / A.5.17 (verify); SOC 2 CC6.1 (verify) |
+| **C-07** | Endpoint Management & Encryption | R-03 | Not implemented | Not implemented | **G-07** | No MDM (`F-07`); laptop disk encryption not enforced (`F-16`). | MDM compliance report showing FileVault/BitLocker | ISO A.8.1, A.8.24 (verify); SOC 2 CC6.6 (verify) |
+| **C-08** | Incident Management | R-09 | Not implemented | Not implemented | **G-08** | No written incident response process (`F-15`). | Approved IR procedure; tabletop exercise notes | ISO A.5.24, A.5.26 (verify); SOC 2 CC7.3, CC7.4 (verify) |
+| **C-09** | Data Handling & Slack DLP | R-10 | Not implemented | Not implemented | **G-09** | Staff paste customer names/screenshots into Slack (`F-04`). | Published Data Classification & AUP; Slack retention config | ISO A.5.12, A.5.14 (verify); SOC 2 C1.1 (verify) |
+| **C-10** | Tenant Isolation Testing | R-11 | Partial | Partial | **G-10** | PR review exists (`F-18`) but no automated cross-tenant isolation tests (`F-06`). | CI test suite results for tenant-isolation checks | ISO A.8.28, A.8.29 (verify); SOC 2 CC8.1 (verify) |
+| **C-11** | Cloud Storage Security | R-12 | Partial | Partial | **G-11** | S3 encryption is on (`F-16`), but public-access block/config guardrails not verified (`F-06`). | AWS S3 Block Public Access screenshot/config | ISO A.8.20, A.8.24 (verify); SOC 2 CC6.6 (verify) |
+| **C-12** | Vendor Risk Management | R-13 | Not implemented | Not implemented | **G-12** | 5 key SaaS vendors (`F-20`) have no formal security/residency review. | Completed Vendor Risk Matrix with annual review dates | ISO A.5.19, A.5.20 (verify); SOC 2 CC9.2 (verify) |
