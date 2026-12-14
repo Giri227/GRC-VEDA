@@ -382,7 +382,10 @@ function initVeda() {
   const totalInherent = R.reduce((s, r) => s + r[5] * r[6], 0);
   const totalResidual = R.reduce((s, r) => s + r[8] * r[9], 0);
   const dropPct = Math.round(((totalInherent - totalResidual) / totalInherent) * 100);
-  $('kpi-risk-drop').textContent = `${totalInherent} → ${totalResidual} (-${dropPct}%)`;
+  const dropEl = document.getElementById('kpi-risk-drop');
+  if (dropEl) {
+    dropEl.textContent = `${totalInherent} → ${totalResidual} (-${dropPct}%)`;
+  }
   renderHeatMap('inherent');
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initVeda);
