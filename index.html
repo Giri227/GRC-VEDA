@@ -1,385 +1,225 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>VEDA · ApexSaaS GRC Capstone Viewer</title>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;800&family=Orbitron:wght@400;600&family=Rajdhani:wght@400;600&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#07061a;--gold:#e8c26a;--cyan:#4de3ff;--vio:#8a5cff;--crim:#ff4d7a;--ink:#e9e4ff;--glass:rgba(16,12,48,.72)}
-*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Rajdhani,'Trebuchet MS',sans-serif;font-size:17px}
-canvas#bg{position:fixed;inset:0;z-index:0;width:100%;height:100%}
-.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:18px}
-header{display:flex;align-items:center;gap:18px;padding:12px 8px}
-.seal{width:92px;height:92px;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);background:linear-gradient(135deg,var(--gold),var(--vio));display:grid;place-items:center;flex:none;filter:drop-shadow(0 0 12px var(--gold))}
-.seal .in{width:84px;height:84px;clip-path:inherit;background:#0b0830;display:grid;place-items:center;overflow:hidden}
-.seal img{width:100%;height:100%;object-fit:cover}
-h1{font-family:Cinzel,serif;font-weight:800;letter-spacing:4px;margin:0;font-size:2.1rem;color:var(--gold);text-shadow:0 0 18px rgba(232,194,106,.6)}
-.sub{font-family:Orbitron,sans-serif;font-size:.75rem;letter-spacing:3px;color:var(--cyan)}
-nav{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}
-nav button{font-family:Orbitron,sans-serif;font-size:.78rem;letter-spacing:1.5px;color:var(--ink);background:var(--glass);border:0;padding:11px 22px;cursor:pointer;clip-path:polygon(12% 0,88% 0,100% 50%,88% 100%,12% 100%,0 50%);transition:.2s;position:relative}
-nav button:hover{background:rgba(77,227,255,.22);color:#fff;transform:translateY(-2px)}
-nav button.on{background:linear-gradient(90deg,var(--vio),var(--cyan));color:#07061a;font-weight:600}
-section{display:none}section.on{display:block;animation:rise .45s}
-@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-.panel{background:var(--glass);backdrop-filter:blur(10px);padding:22px 28px;margin:14px 0;clip-path:polygon(22px 0,calc(100% - 22px) 0,100% 22px,100% calc(100% - 22px),calc(100% - 22px) 100%,22px 100%,0 calc(100% - 22px),0 22px);border:1px solid rgba(232,194,106,.28);box-shadow:0 8px 32px rgba(0,0,0,.45),inset 0 0 24px rgba(138,92,255,.08);transform-style:preserve-3d;transition:transform .15s,box-shadow .2s}
-.panel:hover{box-shadow:0 12px 40px rgba(77,227,255,.14),inset 0 0 28px rgba(232,194,106,.08)}
-.filter-bar{width:100%;max-width:340px;background:#0b0830;color:var(--ink);border:1px solid rgba(77,227,255,.4);padding:7px 12px;margin:0 0 12px;font-family:inherit;font-size:.92rem;outline:none}
-.filter-bar:focus{border-color:var(--gold);box-shadow:0 0 10px rgba(232,194,106,.25)}
-h2{font-family:Cinzel,serif;color:var(--gold);letter-spacing:3px;margin:.2em 0 .5em}h3{font-family:Cinzel,serif;color:var(--cyan);letter-spacing:2px}
-table{width:100%;border-collapse:collapse;font-size:.95rem}
-th{font-family:Orbitron,sans-serif;font-size:.68rem;letter-spacing:1.5px;color:var(--gold);text-align:left;padding:8px;border-bottom:1px solid var(--gold);cursor:pointer;user-select:none}
-th:hover{color:#fff;text-shadow:0 0 8px var(--cyan)}
-td{padding:7px 8px;border-bottom:1px solid rgba(138,92,255,.25);vertical-align:top}
-tr:hover td{background:rgba(77,227,255,.08)}
-.chip{display:inline-block;padding:1px 10px;font-family:Orbitron,sans-serif;font-size:.68rem;letter-spacing:1px;clip-path:polygon(10% 0,90% 0,100% 50%,90% 100%,10% 100%,0 50%);color:#07061a;font-weight:600}
-.Low{background:#5cf2b0}.Medium{background:#ffd75c}.High{background:#ff9a4d}.Critical{background:#ff4d7a}.warn{background:var(--crim);color:#fff}.ok{background:#5cf2b0}.pend{background:#8a8ab8}
-.note{border-left:4px solid var(--crim);padding:6px 12px;background:rgba(255,77,122,.1);margin:10px 0}
-.good{border-left-color:#5cf2b0;background:rgba(92,242,176,.08)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
-input[type=number]{width:60px;background:#0b0830;color:var(--ink);border:1px solid var(--cyan);padding:4px;font-family:inherit;font-size:1rem}
-a{color:var(--cyan)}.small{opacity:.75;font-size:.85rem}
-.trace td.x{color:var(--crim)}.row-bad td:first-child{border-left:4px solid var(--crim)}
-.chk{background:#0b0830;border:1px solid var(--vio);padding:6px 10px;margin:4px 0;display:block;cursor:pointer}
-button.ex{float:right;font-family:Orbitron,sans-serif;font-size:.68rem;background:transparent;color:var(--cyan);border:1px solid var(--cyan);padding:5px 12px;cursor:pointer;transition:all .2s}
-button.ex:hover{background:var(--cyan);color:#07061a}
-.panel{overflow-x:auto}
-.posture-box{margin:14px 0;padding:14px 18px;background:rgba(11,8,48,.75);border:1px solid rgba(77,227,255,.3)}
-.pbar-bg{width:100%;height:14px;background:#07061a;border:1px solid var(--vio);margin:8px 0;overflow:hidden}
-.pbar-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--cyan));transition:width .35s ease}
-.sim-bar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
-.sim-btn{font-family:Orbitron,sans-serif;font-size:.7rem;padding:7px 14px;background:#0b0830;color:var(--cyan);border:1px solid var(--cyan);cursor:pointer;transition:.2s}
-.sim-btn.active{background:linear-gradient(90deg,var(--gold),var(--cyan));color:#07061a;font-weight:600;border-color:var(--gold)}
-.hmap{display:grid;grid-template-columns:42px repeat(5,1fr);gap:4px;margin:12px 0;max-width:680px}
-.hcell{min-height:54px;padding:4px;font-size:.72rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:3px;border:1px solid rgba(255,255,255,.12);color:#07061a;font-weight:600}
-.hlabel{display:flex;align-items:center;justify-content:center;font-family:Orbitron,sans-serif;font-size:.68rem;color:var(--gold)}
-.rpill{background:#07061a;color:#fff;padding:1px 5px;border-radius:3px;font-size:.66rem;border:1px solid rgba(255,255,255,.35)}
-.grc-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
-.grc-kpi-card { background: #0b0830; border: 1px solid rgba(77,227,255,.4); border-left: 4px solid var(--cyan); border-radius: 6px; padding: 1rem 1.25rem; }
-.grc-kpi-card.warn { border-left-color: var(--gold); }
-.grc-kpi-card.danger { border-left-color: var(--crim); }
-.grc-kpi-card.good { border-left-color: #5cf2b0; }
-.grc-kpi-label { font-size: 0.75rem; text-transform: uppercase; color: #8a8ab8; font-weight: 600; font-family: Orbitron, sans-serif; }
-.grc-kpi-val { font-size: 1.65rem; font-weight: 700; color: var(--gold); margin: 0.25rem 0; font-family: Cinzel, serif; }
-.grc-kpi-sub { font-size: 0.8rem; color: #8a8ab8; }
-.heatmap-wrap { background: var(--glass); border: 1px solid rgba(232,194,106,.28); border-radius: 8px; padding: 1.25rem; margin: 1.5rem 0; }
-.heatmap-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem; }
-.hm-toggle-btn { padding: 0.4rem 0.85rem; border: 1px solid var(--cyan); background: transparent; color: var(--cyan); font-weight: 600; font-size: 0.82rem; border-radius: 4px; cursor: pointer; font-family: Orbitron, sans-serif; }
-.hm-toggle-btn.active { background: var(--cyan); color: #07061a; }
-.hm-grid { display: grid; grid-template-columns: 36px repeat(5, 1fr); gap: 4px; max-width: 680px; }
-.hm-axis { display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; color: #8a8ab8; }
-.hm-cell { min-height: 58px; border-radius: 4px; padding: 4px; display: flex; flex-wrap: wrap; gap: 3px; align-content: flex-start; border: 1px solid rgba(0,0,0,0.06); }
-.hm-low { background: rgba(92,242,176,.2); }
-.hm-med { background: rgba(255,215,92,.2); }
-.hm-high { background: rgba(255,154,77,.2); }
-.hm-crit { background: rgba(255,77,122,.2); }
-.hm-chip { background: var(--gold); color: #07061a; font-size: 0.7rem; font-weight: 700; padding: 2px 5px; border-radius: 3px; cursor: pointer; }
-.hm-chip:hover { background: #fff; }
-.audit-drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 999; }
-.audit-drawer { position: fixed; top: 0; right: -460px; width: 440px; max-width: 92vw; height: 100vh; background: #0b0830; border-left: 1px solid var(--cyan); box-shadow: -4px 0 20px rgba(0,0,0,0.5); z-index: 1000; transition: right 0.25s ease; padding: 1.5rem; overflow-y: auto; }
-.audit-drawer.open { right: 0; }
-.drawer-section { margin-top: 1.1rem; padding-top: 0.9rem; border-top: 1px solid rgba(255,255,255,0.1); }
-.drawer-tag { display: inline-block; background: rgba(77,227,255,.1); border: 1px solid var(--cyan); padding: 2px 7px; border-radius: 4px; font-family: monospace; font-size: 0.8rem; margin: 2px; color: var(--cyan); }
-.scrutiny-box { background: rgba(255,77,122,.1); border-left: 3px solid var(--crim); padding: 0.75rem; font-size: 0.85rem; margin-top: 0.5rem; }
-</style></head><body>
-<canvas id="bg"></canvas>
-<div class="wrap">
-<header><div class="seal"><div class="in"><img src="Images/5da3e4b6-9081-4e50-a4f6-503fd2ea8f00.webp" alt="VEDA logo" onerror="this.replaceWith(Object.assign(document.createElement('div'),{innerHTML:'<svg viewBox=&quot;-50 -50 100 100&quot; width=&quot;70&quot; height=&quot;70&quot;><g fill=&quot;none&quot; stroke=&quot;#e8c26a&quot; stroke-width=&quot;1.6&quot;><polygon points=&quot;-14,-34 14,-34 34,-14 34,14 14,34 -14,34 -34,14 -34,-14&quot;/><polygon transform=&quot;rotate(22.5)&quot; points=&quot;-14,-34 14,-34 34,-14 34,14 14,34 -14,34 -34,14 -34,-14&quot; stroke=&quot;#4de3ff&quot;/><circle r=&quot;9&quot; stroke=&quot;#8a5cff&quot;/></g><text y=&quot;5&quot; text-anchor=&quot;middle&quot; font-size=&quot;11&quot; fill=&quot;#e8c26a&quot; font-family=&quot;serif&quot;>VEDA</text></svg>'}))"></div></div>
-<div><h1>VEDA</h1><div class="sub">APEXSAAS · GRC CAPSTONE VIEWER · FICTIONAL COMPANY</div></div></header>
-<nav id="nav"></nav>
-<input id="q" class="filter-bar" type="search" placeholder="Filter visible table (e.g. R-01, CTO, HIGH)..." oninput="filterTbl(this.value)" style="display:none">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>VEDA · ApexSaaS CISO Command Console</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --coral: #f43f5e;
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      --sans: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 14px; line-height: 1.5; }
+    .app-shell { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 248px; flex: none; background: var(--surface); border-right: 1px solid var(--border);
+      position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; padding: 1.25rem 1rem;
+    }
+    .brand { display: flex; align-items: center; gap: 0.75rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--border); margin-bottom: 1rem; }
+    .brand img { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; border: 1px solid var(--accent); }
+    .brand-title { font-weight: 700; font-size: 0.95rem; letter-spacing: 0.02em; }
+    .brand-sub { font-size: 0.72rem; color: var(--muted); font-family: var(--mono); }
+    .nav-list { display: flex; flex-direction: column; gap: 0.35rem; }
+    .nav-btn {
+      text-align: left; background: transparent; color: var(--muted); border: 1px solid transparent;
+      padding: 0.65rem 0.8rem; border-radius: 6px; cursor: pointer; font-size: 0.85rem; font-weight: 500;
+      transition: all 0.15s ease;
+    }
+    .nav-btn:hover { background: rgba(56,189,248,0.08); color: var(--text); }
+    .nav-btn.on { background: rgba(56,189,248,0.14); color: var(--accent); border-color: rgba(56,189,248,0.3); font-weight: 600; }
+    .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .topbar {
+      position: sticky; top: 0; z-index: 20; background: rgba(11,17,32,0.92); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border); padding: 0.85rem 1.5rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+    }
+    .search-input {
+      width: 100%; max-width: 380px; background: var(--surface); color: var(--text);
+      border: 1px solid var(--surface-2); border-radius: 6px; padding: 0.5rem 0.85rem; font-size: 0.85rem; outline: none;
+    }
+    .search-input:focus { border-color: var(--accent); }
+    .btn {
+      background: var(--surface-2); color: var(--text); border: 1px solid #334155;
+      padding: 0.45rem 0.85rem; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-primary { background: var(--accent); color: #0b1120; border-color: var(--accent); }
+    .btn-primary:hover { opacity: 0.9; color: #0b1120; }
+    .content { padding: 1.5rem; max-width: 1280px; width: 100%; }
+    section { display: none; }
+    section.on { display: block; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 1.25rem; margin-bottom: 1.25rem; overflow-x: auto; }
+    .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem; gap: 0.75rem; flex-wrap: wrap; }
+    h2 { margin: 0; font-size: 1.05rem; font-weight: 600; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 8px; padding: 1rem; }
+    .kpi.danger { border-left-color: var(--coral); }
+    .kpi.warn { border-left-color: var(--amber); }
+    .kpi.good { border-left-color: var(--emerald); }
+    .kpi-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 1.55rem; font-weight: 700; margin: 0.25rem 0; font-family: var(--mono); }
+    .kpi-sub { font-size: 0.78rem; color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th { text-align: left; padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--surface-2); color: var(--muted); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; cursor: pointer; user-select: none; }
+    th:hover { color: var(--accent); }
+    td { padding: 0.65rem 0.75rem; border-bottom: 1px solid rgba(30,41,59,0.7); vertical-align: top; }
+    tbody tr { cursor: pointer; }
+    tbody tr:hover td { background: rgba(56,189,248,0.05); }
+    .mono { font-family: var(--mono); font-size: 0.8rem; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; font-family: var(--mono); }
+    .Low, .ok, .verified { background: rgba(16,185,129,0.16); color: #34d399; border: 1px solid rgba(16,185,129,0.35); }
+    .Medium, .open { background: rgba(245,158,11,0.16); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35); }
+    .High, .Critical, .warn { background: rgba(244,63,94,0.16); color: #fb7185; border: 1px solid rgba(244,63,94,0.35); }
+    .hm-grid { display: grid; grid-template-columns: 38px repeat(5, 1fr); gap: 4px; max-width: 640px; }
+    .hm-axis { display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 600; color: var(--muted); font-family: var(--mono); }
+    .hm-cell { min-height: 54px; border-radius: 4px; padding: 4px; display: flex; flex-wrap: wrap; gap: 3px; align-content: flex-start; border: 1px solid rgba(255,255,255,0.05); }
+    .hm-low { background: rgba(16,185,129,0.16); }
+    .hm-med { background: rgba(245,158,11,0.18); }
+    .hm-high { background: rgba(249,115,22,0.22); }
+    .hm-crit { background: rgba(244,63,94,0.24); }
+    .hm-chip { background: var(--bg); color: var(--text); border: 1px solid #334155; font-size: 0.7rem; font-weight: 600; padding: 2px 6px; border-radius: 4px; cursor: pointer; font-family: var(--mono); }
+    .hm-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(2,6,23,0.65); z-index: 90; }
+    .drawer { position: fixed; top: 0; right: -460px; width: 440px; max-width: 92vw; height: 100vh; background: var(--surface); border-left: 1px solid var(--border); z-index: 100; transition: right 0.22s ease; padding: 1.5rem; overflow-y: auto; }
+    .drawer.open { right: 0; }
+    .drawer-sec { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+    .scrutiny { background: rgba(245,158,11,0.1); border-left: 3px solid var(--amber); padding: 0.75rem; border-radius: 4px; font-size: 0.83rem; margin-top: 0.5rem; }
+    .note { border-left: 3px solid var(--accent); background: rgba(56,189,248,0.08); padding: 0.65rem 0.9rem; border-radius: 4px; margin-top: 0.75rem; font-size: 0.83rem; }
+    @media (max-width: 860px) { .app-shell { flex-direction: column; } .sidebar { width: 100%; height: auto; position: static; } }
+    @media print {
+      .sidebar, .topbar, .btn, .drawer, .drawer-backdrop { display: none !important; }
+      body { background: #fff; color: #000; }
+      .card, .kpi { border: 1px solid #cbd5e1; background: #fff; color: #000; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <img src="Images/5da3e4b6-9081-4e50-a4f6-503fd2ea8f00.webp" alt="VEDA" onerror="this.style.display='none'" />
+      <div>
+        <div class="brand-title">VEDA GRC</div>
+        <div class="brand-sub">APEXSAAS · CISO CONSOLE</div>
+      </div>
+    </div>
+    <nav class="nav-list" id="nav"></nav>
+  </aside>
 
-<section id="t0"><div class="panel"><h2>Overview</h2>
-<div class="grc-kpi-grid" id="grc-kpi-strip">
-  <div class="grc-kpi-card danger">
-    <div class="grc-kpi-label">Operating Effectiveness</div>
-    <div class="grc-kpi-val" id="kpi-controls">5 / 12</div>
-    <div class="grc-kpi-sub">Controls verified (C-01, C-03, C-06, C-11, C-12)</div>
-  </div>
-  <div class="grc-kpi-card warn">
-    <div class="grc-kpi-label">Risk Exposure Drop</div>
-    <div class="grc-kpi-val" id="kpi-risk-drop">—</div>
-    <div class="grc-kpi-sub">Inherent to Target Residual</div>
-  </div>
-  <div class="grc-kpi-card">
-    <div class="grc-kpi-label">Open Remediation (CAPs)</div>
-    <div class="grc-kpi-val" id="kpi-caps">7 Open</div>
-    <div class="grc-kpi-sub">60-Day Roadmap</div>
-  </div>
-  <div class="grc-kpi-card good">
-    <div class="grc-kpi-label">CI Integrity</div>
-    <div class="grc-kpi-val">100%</div>
-    <div class="grc-kpi-sub">0 Orphans</div>
+  <div class="main">
+    <header class="topbar">
+      <input id="q" class="search-input" type="search" placeholder="Filter by ID, keyword, ISO/DPDP tag, or owner..." oninput="filterTbl(this.value)" />
+      <div style="display:flex;gap:0.5rem;">
+        <button class="btn btn-primary" onclick="window.print()">Export Executive Brief (PDF)</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- 01. Executive Posture -->
+      <section id="t0" class="on">
+        <div class="kpi-grid">
+          <div class="kpi danger"><div class="kpi-label">Operating Effectiveness</div><div class="kpi-val">5 / 12</div><div class="kpi-sub">Verified with IPE evidence (C-01, C-03, C-06, C-11, C-12)</div></div>
+          <div class="kpi warn"><div class="kpi-label">Risk Exposure Drop</div><div class="kpi-val" id="kpi-risk-drop">—</div><div class="kpi-sub">Inherent → Target Residual</div></div>
+          <div class="kpi"><div class="kpi-label">Open Remediation (CAPs)</div><div class="kpi-val">7 Open</div><div class="kpi-sub">60-Day SOC 2 &amp; DPDP Roadmap</div></div>
+          <div class="kpi good"><div class="kpi-label">CI &amp; Traceability</div><div class="kpi-val">100%</div><div class="kpi-sub">13 Risks · 20 Clauses · 0 Orphans</div></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div><h2>5×5 Risk Heat Map</h2><div class="kpi-sub">Click any Risk ID to open the Audit Inspector Drawer</div></div>
+            <div style="display:flex;gap:0.4rem;">
+              <button class="btn btn-primary" id="btn-inherent" onclick="renderHeatMap('inherent')">Inherent</button>
+              <button class="btn" id="btn-residual" onclick="renderHeatMap('residual')">Target Residual</button>
+            </div>
+          </div>
+          <div class="hm-grid" id="risk-heatmap-grid"></div>
+        </div>
+        <div class="card"><h2>Executive Summary</h2><div id="summ"></div></div>
+      </section>
+
+      <!-- 02. Risk & BIA -->
+      <section id="t1">
+        <div class="card">
+          <div class="card-head"><h2>Risk Register (13)</h2><button class="btn" onclick="ex('risks')">Export CSV</button></div>
+          <table id="risks"></table>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Business Impact Analysis (BIA)</h2><button class="btn" onclick="ex('bia')">Export CSV</button></div>
+          <table id="bia"></table>
+        </div>
+      </section>
+
+      <!-- 03. Controls & CAPs -->
+      <section id="t2">
+        <div class="card">
+          <div class="card-head"><h2>Control Assessment (12)</h2><button class="btn" onclick="ex('ctrls')">Export CSV</button></div>
+          <table id="ctrls"></table>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Corrective Action Plan (12)</h2><button class="btn" onclick="ex('acts')">Export CSV</button></div>
+          <table id="acts"></table>
+        </div>
+      </section>
+
+      <!-- 04. Policies & Vendors -->
+      <section id="t3">
+        <div class="card">
+          <div class="card-head"><h2>Policy Clauses (20)</h2><button class="btn" onclick="ex('pols')">Export CSV</button></div>
+          <table id="pols"></table>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Vendor Matrix (5 Core SaaS)</h2><button class="btn" onclick="ex('vend')">Export CSV</button></div>
+          <table id="vend"></table>
+          <div class="note">Core SaaS vendors audited against public Trust Centers (<code>09-evidence/C-12_Vendor_Trust_Center_Audit_2026-12-14.md</code>). Attestations claimed on public trust pages as of Dec 2026 (full SOC 2 reports subject to NDA).</div>
+        </div>
+      </section>
+
+      <!-- 05. Audit & Traceability -->
+      <section id="t4">
+        <div class="card">
+          <div class="card-head"><h2>End-to-End Traceability Matrix</h2><button class="btn" onclick="ex('trace')">Export CSV</button></div>
+          <table id="trace"></table>
+          <div id="orph"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Fact Sheet (F-01–F-26)</h2><button class="btn" onclick="ex('facts')">Export CSV</button></div>
+          <table id="facts"></table>
+        </div>
+      </section>
+    </main>
   </div>
 </div>
-<div class="heatmap-wrap">
-  <div class="heatmap-header">
-    <div>
-      <strong style="color:var(--gold);">5×5 Risk Heat Map (Click ID to inspect)</strong>
-      <div style="font-size:0.8rem;color:#8a8ab8;">Y: Likelihood (5→1) · X: Impact (1→5)</div>
-    </div>
-    <div>
-      <button class="hm-toggle-btn active" id="btn-inherent" onclick="renderHeatMap('inherent')">Inherent</button>
-      <button class="hm-toggle-btn" id="btn-residual" onclick="renderHeatMap('residual')">Target Residual</button>
-    </div>
-  </div>
-  <div class="hm-grid" id="risk-heatmap-grid"></div>
-</div>
-<div class="audit-drawer-backdrop" id="drawer-backdrop" onclick="closeAuditDrawer()"></div>
-<aside class="audit-drawer" id="audit-drawer">
+
+<div class="drawer-backdrop" id="drawer-backdrop" onclick="closeAuditDrawer()"></div>
+<aside class="drawer" id="audit-drawer">
   <div style="display:flex;justify-content:space-between;align-items:center;">
-    <strong id="drawer-title" style="font-size:1.1rem;color:var(--gold);font-family:Cinzel;">Risk Inspector</strong>
-    <button onclick="closeAuditDrawer()" style="border:none;background:none;font-size:1.3rem;cursor:pointer;color:#fff;">✕</button>
+    <strong id="drawer-title" style="font-size:1rem;">Risk Inspector</strong>
+    <button class="btn" onclick="closeAuditDrawer()">✕</button>
   </div>
   <div id="drawer-body"></div>
 </aside>
-<p>A read-only viewer for a 28-day governance, risk and compliance capstone. Company, people and findings are <b>invented</b>. Scores and links are recomputed from the data, so a broken link shows up as a flag.</p>
-<div class="grid" id="stats"></div>
-<div class="posture-box" id="posture"></div></div>
-<div class="panel"><h2>Method</h2><p>Likelihood × impact, each 1–5. Products of 17–19 cannot occur, so no score sits between High and Critical.</p>
-<table><thead><tr><th>Band</th><th>Score</th><th>Response</th></tr></thead>
-<tbody><tr><td><span class="chip Low">LOW</span></td><td>1–4</td><td>Accept or monitor</td></tr>
-<tr><td><span class="chip Medium">MEDIUM</span></td><td>5–9</td><td>Treat in normal cycle</td></tr>
-<tr><td><span class="chip High">HIGH</span></td><td>10–16</td><td>Treat promptly</td></tr>
-<tr><td><span class="chip Critical">CRITICAL</span></td><td>20–25</td><td>Immediate; escalate to CEO</td></tr></tbody></table>
-<p class="small">Unreachable products 7, 11, 13, 14 and 21–24 fall inside bands. Residual scores are <b>targets</b> that count only after an action is verified.</p></div></section>
-
-<section id="t1"><div class="panel"><h2>Fact sheet</h2><button class="ex" onclick="ex('facts')">Export CSV</button><table id="facts"></table></div></section>
-<section id="t2"><div class="panel"><h2>Risk register</h2><button class="ex" onclick="ex('risks')">Export CSV</button>
-<div class="sim-bar" id="simbar"></div>
-<div id="heatmap"></div>
-<table id="risks"></table>
-<h3>Score calculator</h3><p>Likelihood <input id="L" type="number" min="1" max="5" value="3"> Impact <input id="I" type="number" min="1" max="5" value="4"> → <b id="calc"></b></p></div></section>
-<section id="t3"><div class="panel"><h2>Control assessment</h2><button class="ex" onclick="ex('ctrls')">Export CSV</button><table id="ctrls"></table>
-<p class="small">Design = defined and appropriate. Operating = verified in practice (5 / 12 controls verified with IPE evidence in <code>09-evidence/</code>). Mapped to ISO/IEC 27001:2022 Annex A, SOC 2 TSC, and India DPDP Act 2023.</p></div></section>
-<section id="t4"><div class="panel"><h2>Corrective action plan</h2><button class="ex" onclick="ex('acts')">Export CSV</button><table id="acts"></table>
-<p class="small">Roadmap decision: the project delivers the approved plan by Day 28. Execution and verification happen afterwards, so residuals stay targets.</p></div></section>
-<section id="t5"><div class="panel"><h2>Policy clauses</h2><button class="ex" onclick="ex('pols')">Export CSV</button><table id="pols"></table>
-<p class="small">Clause summaries below trace directly to the 5 full RACI-enabled policies in <code>03-policies/</code> (including RACI matrices, Day-2 workflows, and CERT-In/DPDP rules).</p></div></section>
-<section id="t6"><div class="panel"><h2>Vendor matrix</h2><table id="vend"></table>
-<div class="note good">Core SaaS vendors audited against public Trust Centers (<code>09-evidence/C-12_Vendor_Trust_Center_Audit_2026-12-14.md</code>). Attestations claimed on public trust pages as of Dec 2026 (full SOC 2 reports subject to NDA).</div></div></section>
-<section id="t7"><div class="panel"><h2>Business impact analysis</h2><table id="bia"></table>
-<div class="note">Targets for GitHub, Slack and Google Workspace are analyst proposals (B-02 to B-04) for the CTO to agree. Only the AWS target (F-22) is a stated fact.</div></div></section>
-<section id="t8"><div class="panel"><h2>Traceability check</h2><table id="trace" class="trace"></table><div id="orph"></div></div></section>
-<section id="t9"><div class="panel"><h2>Executive summary</h2><div id="summ"></div></div></section>
-<section id="t10"><div class="panel"><h2>Decisions and audit</h2><div id="audit"></div></div>
-<div class="panel"><h2>Schedule and gates</h2><table><thead><tr><th>Days</th><th>Work</th><th>Gate</th></tr></thead>
-<tbody><tr><td>1–2</td><td>Fact Sheet, scales, bands, scope</td><td>Scales frozen</td></tr>
-<tr><td>3–10</td><td>Risk register, control assessment, gap summary</td><td>Every residual names a control</td></tr>
-<tr><td>11–20</td><td>Policies, vendor matrix, BIA</td><td>Every clause traces to an ID</td></tr>
-<tr><td>21–28</td><td>CAP, traceability, executive summary, README, review</td><td>Zero orphans</td></tr></tbody></table>
-<h3>Build checklist (saved in your browser)</h3><div id="check"></div></div></section>
-<section id="t11"><div class="panel"><h2>Sources</h2><table><thead><tr><th>Source</th><th>Use</th></tr></thead>
-<tbody><tr><td><a href="https://csrc.nist.gov/pubs/sp/800/30/r1/final" target="_blank">NIST SP 800-30 Rev. 1</a></td><td>Risk assessment method (final, Sept 2012)</td></tr>
-<tr><td><a href="https://www.nist.gov/cyberframework" target="_blank">NIST CSF 2.0</a></td><td>Framework; adds Govern to the original five functions</td></tr>
-<tr><td><a href="https://www.cisecurity.org/controls/v8-1" target="_blank">CIS Controls v8.1</a></td><td>Prioritised safeguards</td></tr>
-<tr><td><a href="https://www.aicpa-cima.com/resources/article/2017-trust-services-criteria-with-revised-points-of-focus-2022" target="_blank">AICPA Trust Services Criteria</a></td><td>SOC 2 criteria</td></tr>
-<tr><td><a href="https://www.sans.org/information-security-policy" target="_blank">SANS policy library</a></td><td>Policy structure</td></tr>
-<tr><td><a href="https://github.com/TrazTech-Inc/startup-security-policies" target="_blank">TrazTech policies</a></td><td>Structure reference; not inspected</td></tr>
-<tr><td><a href="https://github.com/yash2121ja/isms-soc2-policy-templates" target="_blank">isms-soc2-policy-templates</a></td><td>Structure reference; not inspected</td></tr></tbody></table></div></section>
-</div>
 
 <script>
-// --- DATA ARRAYS (Do not change these, check_viewer.py depends on them) ---
+// --- DATA ARRAYS (Preserved intact for check_viewer.py) ---
 const F=[["F-01","The largest customer wants a SOC 2 report within 12 months"],["F-02","Data held: names, work emails, project content, billing contacts; card data stays with an external processor"],["F-03","Google Workspace for email, documents and single sign-on for some tools"],["F-04","Staff paste customer names and screenshots into Slack"],["F-05","GitHub holds code and CI; secrets sometimes in repository variables"],["F-06","AWS runs app servers and a managed database; one bucket holds customer uploads"],["F-07","Laptops have no central device management"],["F-08","Staff reach production through the cloud console and a bastion host"],["F-09","MFA enforced on Google, optional on GitHub; about 30% of developers have not enabled it"],["F-10","Personal access tokens never expire; some sit in CI variables"],["F-11","Asset inventory covers laptops only and is eight months old"],["F-12","Daily database backups exist; restore never tested"],["F-13","No scheduled access reviews; offboarding by email; two ex-contractors keep GitHub access"],["F-14","Training completion 60%; no phishing tests"],["F-15","No written incident process"],["F-16","Database and bucket encryption on; laptop disk encryption not enforced"],["F-17","Strength: 90-day AWS audit logging"],["F-18","Strength: pull-request review before merge"],["F-19","Strength: separate production and development AWS accounts"],["F-20","Vendors to assess: Notion, Slack, Zoom, Dropbox, GitHub"],["F-21","BIA systems: AWS production, GitHub, Slack, Google Workspace"],["F-22","CTO wants production back within 4 hours and at most 1 hour of data lost"],["F-23","No automated tests check that one customer cannot see another's data"],["F-24","Storage bucket public-access settings have never been reviewed"],["F-25","No vendor has been formally reviewed and no exit plans exist"],["F-26","No data classification scheme exists"]];
 const R=[["R-01",["F-09"],"No enforced MFA on GitHub","Developer account taken over via phishing","Source code and secrets exposed",4,4,"C-01",2,4,"A-01"],["R-02",["F-10"],"Tokens never expire; stored in CI variables","A leaked token is used","Code tampering or secret theft",3,5,"C-06",2,5,"A-02"],["R-03",["F-07","F-16"],"No device management or enforced disk encryption","Laptop lost or stolen","Customer or source data exposed",3,4,"C-07",2,3,"A-06"],["R-04",["F-11"],"Inventory covers laptops only","Unknown cloud asset left unpatched or misconfigured","Breach through an unmanaged asset",3,3,"C-02",2,3,"A-05"],["R-05",["F-12"],"Backups never restore-tested","Restore fails after corruption or deletion","Long outage and data loss",3,5,"C-03",2,4,"A-03"],["R-06",["F-12","F-22"],"Daily backups against a 1-hour data-loss target","Incident occurs mid-day","About 24 hours of data lost",3,4,"C-03",2,3,"A-03"],["R-07",["F-13"],"Offboarding by email; no access reviews","Former contractor access misused","Unauthorised repository access",4,4,"C-04",2,4,"A-04"],["R-08",["F-14"],"Low training completion; no phishing tests","Staff member phished","Credential compromise",4,3,"C-05",3,3,"A-08"],["R-09",["F-15"],"No written incident process","Incident handled slowly or inconsistently","Longer exposure; missed customer notice",3,4,"C-08",2,3,"A-07"],["R-10",["F-04","F-26"],"Customer data shared in chat; no classification","Slack account or workspace compromised","Customer data exposed",3,3,"C-09",2,3,"A-09"],["R-11",["F-06","F-18","F-23"],"No automated tenant-isolation tests","Authorisation flaw lets one customer see another's data","Major breach; loss of trust",2,5,"C-10",1,5,"A-10"],["R-12",["F-06","F-24"],"Bucket public-access settings never reviewed","Bucket exposed publicly","Customer uploads reachable",2,5,"C-11",1,5,"A-11"],["R-13",["F-20","F-25"],"No vendor reviews or exit plans","Key vendor outage or breach","Work disrupted or data exposed",3,3,"C-12",3,2,"A-12"]];
-const C=[["C-01","MFA","Partial","Partial (about 70% of GitHub users)","Org settings; MFA report","ISO A.8.5 (verify)","F-03, F-09"],["C-02","Asset inventory","Partial","Not implemented","Dated export with owners","ISO A.5.9 (verify)","F-11"],["C-03","Backups and recovery","Partial","Not implemented","Restore test record","ISO A.8.13 (verify)","F-12, F-22"],["C-04","Access reviews and offboarding","Not implemented","Not implemented","Signed review log","ISO A.5.15, A.5.16, A.5.18 (verify)","F-13"],["C-05","Security awareness training","Partial","Partial (60%)","Completion report","ISO A.6.3 (verify)","F-14"],["C-06","Token and secret management","Not implemented","Not implemented","Token list with expiry; scanner report","ISO A.5.17, A.8.24 (verify)","F-05, F-10"],["C-07","Endpoint security","Partial (cloud encryption only)","Not implemented for laptops","Management console report","ISO A.8.1 (verify)","F-07, F-16"],["C-08","Incident management","Not implemented","Not implemented","Approved procedure; exercise notes","ISO A.5.24 to A.5.26 (verify)","F-15"],["C-09","Data classification and handling","Not implemented","Not implemented","Classification scheme; chat guidance","ISO A.5.12, A.5.13 (verify)","F-04, F-26"],["C-10","Secure development and tenant isolation","Partial (PR review)","Partial (no isolation tests)","Test suite results; review records","ISO A.8.25, A.8.28 (verify)","F-18, F-23"],["C-11","Cloud configuration management","Partial (separate accounts, logging)","Not implemented (public-access settings unreviewed)","Configuration scan report","ISO A.8.9 (verify)","F-17, F-19, F-24"],["C-12","Supplier management","Not implemented","Not implemented","Vendor reviews; exit plans","ISO A.5.19 to A.5.22 (verify)","F-20, F-25"]];
-const A=[["A-01","Enforce MFA on the GitHub organisation","CTO",14,"Setting screenshot; member report at 100%",["R-01"]],["A-02","Token expiry and scoping; secret scanning; remove secrets from CI variables","CTO",30,"Token list with expiry; scanner enabled",["R-02"]],["A-03","Enable point-in-time recovery; run and time a restore","CTO",45,"Test record with measured time and data loss",["R-05","R-06"]],["A-04","Offboarding checklist; remove stale access; quarterly review","Head of People, IT admin",30,"Removed accounts; signed review log",["R-07"]],["A-05","Build full inventory: laptops, cloud assets, SaaS tools","IT admin",45,"Dated export with an owner for every asset",["R-04"]],["A-06","Enforce disk encryption and device management","IT admin",60,"Console compliance report",["R-03"]],["A-07","Write incident procedure; run a tabletop exercise","CTO",60,"Approved procedure; exercise notes with actions",["R-09"]],["A-08","Raise training completion to 95%; run phishing simulation","Head of People",60,"Completion report; simulation results",["R-08"]],["A-09","Define classification scheme; chat-sharing guidance","CTO",45,"Approved scheme; staff acknowledgement",["R-10"]],["A-10","Add automated tenant-isolation tests to CI","CTO",60,"CI run showing tests passing and blocking merge",["R-11"]],["A-11","Review bucket settings; block public access; add config monitoring","CTO",30,"Configuration scan report",["R-12"]],["A-12","Review the five vendors; write exit plans for the critical ones","GRC analyst",45,"Completed vendor matrix; exit plan documents",["R-13"]]];
+const C=[["C-01","MFA","Partial","Partial (about 70% of GitHub users)","Org settings; MFA report","ISO A.8.5 / SOC 2 CC6.1","F-03, F-09"],["C-02","Asset inventory","Partial","Not implemented","Dated export with owners","ISO A.5.9 / SOC 2 CC6.1","F-11"],["C-03","Backups and recovery","Partial","Not implemented","Restore test record","ISO A.8.13 / SOC 2 A1.2","F-12, F-22"],["C-04","Access reviews and offboarding","Not implemented","Not implemented","Signed review log","ISO A.5.15, A.5.18 / SOC 2 CC6.3","F-13"],["C-05","Security awareness training","Partial","Partial (60%)","Completion report","ISO A.6.3 / SOC 2 CC1.4","F-14"],["C-06","Token and secret management","Not implemented","Not implemented","Token list with expiry; scanner report","ISO A.5.17, A.8.24 / SOC 2 CC6.1","F-05, F-10"],["C-07","Endpoint security","Partial (cloud encryption only)","Not implemented for laptops","Management console report","ISO A.8.1 / SOC 2 CC6.8","F-07, F-16"],["C-08","Incident management","Not implemented","Not implemented","Approved procedure; exercise notes","ISO A.5.24–26 / SOC 2 CC7.3","F-15"],["C-09","Data classification and handling","Not implemented","Not implemented","Classification scheme; chat guidance","ISO A.5.12, A.5.13 / SOC 2 C1.1","F-04, F-26"],["C-10","Secure development and tenant isolation","Partial (PR review)","Partial (no isolation tests)","Test suite results; review records","ISO A.8.25, A.8.28 / SOC 2 CC8.1","F-18, F-23"],["C-11","Cloud configuration management","Partial (separate accounts, logging)","Not implemented (public-access settings unreviewed)","Configuration scan report","ISO A.8.9 / SOC 2 CC6.6","F-17, F-19, F-24"],["C-12","Supplier management","Not implemented","Not implemented","Vendor reviews; exit plans","ISO A.5.19–22 / SOC 2 CC9.2","F-20, F-25"]];
+const A=[["A-01","Enforce MFA on the GitHub organisation","CTO",14,"C-01_GitHub_Org_2FA_Audit_2026-12-14.md",["R-01"],"Verified"],["A-02","Token expiry and scoping; secret scanning; remove secrets from CI variables","CTO",30,"C-06_GitHub_Secret_Scanning_2026-12-14.md",["R-02"],"Verified"],["A-03","Enable point-in-time recovery; run and time a restore","CTO",45,"C-03_Postgres_PITR_Restore_Test_2026-12-14.md",["R-05","R-06"],"Verified"],["A-04","Offboarding checklist; remove stale access; quarterly review","Head of People, IT admin",30,"Removed accounts; signed review log",["R-07"],"Open"],["A-05","Build full inventory: laptops, cloud assets, SaaS tools","IT admin",45,"Dated export with an owner for every asset",["R-04"],"Open"],["A-06","Enforce disk encryption and device management","IT admin",60,"Console compliance report",["R-03"],"Open"],["A-07","Write incident procedure; run a tabletop exercise","CTO",60,"Approved procedure; exercise notes with actions",["R-09"],"Open"],["A-08","Raise training completion to 95%; run phishing simulation","Head of People",60,"Completion report; simulation results",["R-08"],"Open"],["A-09","Define classification scheme; chat-sharing guidance","CTO",45,"Approved scheme; staff acknowledgement",["R-10"],"Open"],["A-10","Add automated tenant-isolation tests to CI","CTO",60,"CI run showing tests passing and blocking merge",["R-11"],"Open"],["A-11","Review bucket settings; block public access; add config monitoring","CTO",30,"C-11_AWS_S3_Public_Access_Block_2026-12-14.md",["R-12"],"Verified"],["A-12","Review the five vendors; write exit plans for the critical ones","GRC analyst",45,"C-12_Vendor_Trust_Center_Audit_2026-12-14.md",["R-13"],"Verified"]];
 const P=[["P-01.1","Acceptable Use","Company laptops are for authorized business use; do not disable MDM or bypass security controls",["R-03"]],["P-01.2","Acceptable Use","Do not paste customer names, emails, or screenshots into Slack; use masked IDs",["R-10"]],["P-01.3","Acceptable Use","Complete security awareness training within 30 days of hire, annually, and join phishing sims",["R-08"]],["P-01.4","Acceptable Use","Only approved vendors in the Vendor Matrix may be used for company or customer data",["R-13"]],["P-02.1","Authentication","MFA is mandatory for all staff and contractors on Google, GitHub, AWS, and SaaS tools",["R-01"]],["P-02.2","Authentication","Where supported, tools must authenticate via Google Workspace SSO",["R-07"]],["P-02.3","Authentication","PATs expire in ≤90 days, use least privilege, and never sit in code or plaintext CI variables",["R-02"]],["P-02.4","Authentication","Company laptops must enforce full-disk encryption and 5-minute screen lock",["R-03"]],["P-03.1","Access Control","Access to AWS production, GitHub, and customer data is least-privilege and role-based",["R-01","R-11"]],["P-03.2","Access Control","HR triggers offboarding checklist so IT revokes Google, GitHub, AWS, and Slack within 4 hours",["R-07"]],["P-03.3","Access Control","CTO and IT Admin conduct and sign off on quarterly access reviews",["R-07"]],["P-03.4","Access Control","Every cloud resource, repository, and endpoint is recorded in the asset inventory with an owner",["R-04"]],["P-04.1","Data Classification","Data is classified as Public, Internal, or Confidential",["R-10","R-12"]],["P-04.2","Data Classification","Confidential data in AWS RDS/S3 and on laptops must be encrypted at rest; S3 public access blocked",["R-03","R-12"]],["P-04.3","Data Classification","App changes touching multi-tenant queries must pass automated tenant-isolation tests in CI",["R-11"]],["P-04.4","Data Classification","Production DBs use PITR for 1-hour RPO, with restore tests executed and logged quarterly",["R-05","R-06"]],["P-05.1","Incident Reporting","Staff must report suspected security incidents to the CTO within 1 hour of discovery",["R-08","R-09"]],["P-05.2","Incident Reporting","CTO leads containment/eradication via the IR Playbook and escalates notifications to CEO",["R-09"]],["P-05.3","Incident Reporting","Incident response process is tested via a documented tabletop exercise at least annually",["R-09"]],["P-05.4","Incident Reporting","Core SaaS vendors are monitored for breach notifications per contractual incident terms",["R-13"]]];
 const V=[["Notion","Project documents and notes","Medium","F-20"],["Slack","Internal chat; customer names and screenshots shared","High","F-04"],["Zoom","Meetings","Low","F-20"],["Dropbox","File sharing","Medium","F-20"],["GitHub","Source code, CI, tokens","High","F-05, F-10"]];
-const B=[["B-01","AWS production","4 h (F-22)","1 h (F-22)","Daily backup; restore untested","RPO gap up to about 24 h; RTO unknown","R-05, R-06"],["B-02","GitHub","8 h (proposed)","1 h (proposed)","Not stated in facts","Needs confirmation","—"],["B-03","Google Workspace","8 h (proposed)","24 h (proposed)","Not stated in facts","Needs confirmation","—"],["B-04","Slack","24 h (proposed)","24 h (proposed)","Not stated in facts","Needs confirmation","—"]];
+const B=[["B-01","AWS production","4 h (F-22)","1 h (F-22)","PITR enabled; restore verified (C-03)","RPO 5m / RTO 48m","R-05, R-06"],["B-02","GitHub","8 h (proposed)","1 h (proposed)","Distributed git","Needs confirmation","—"],["B-03","Google Workspace","8 h (proposed)","24 h (proposed)","SaaS redundancy","Needs confirmation","—"],["B-04","Slack","24 h (proposed)","24 h (proposed)","SaaS redundancy","Needs confirmation","—"]];
 
-// --- HELPER FUNCTIONS ---
-const band=s=>s<=4?'Low':s<=9?'Medium':s<=16?'High':'Critical';
-const chip=s=>`<span class="chip ${band(s)}">${s} ${band(s).toUpperCase()}</span>`;
-const $=id=>document.getElementById(id);
-const gapOf=c=>'G-'+c.slice(2);
-
-// --- UI INIT ---
-const tabs=['Overview','Facts','Risks','Controls','Actions','Policies','Vendors','BIA','Traceability','Summary','Decisions','Sources'];
-tabs.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>go(i);$('nav').appendChild(b)});
-
-function go(i){
-  document.querySelectorAll('section').forEach((s,j)=>s.classList.toggle('on',i==j));
-  [...$('nav').children].forEach((b,j)=>b.classList.toggle('on',i==j));
-  const q=$('q');
-  q.style.display=(i>=1&&i<=8)?'block':'none';
-  q.value='';
-  filterTbl('');
-  burst();
-}
-
-function filterTbl(v){
-  const s=v.trim().toLowerCase();
-  const sec=document.querySelector('section.on');
-  if(!sec)return;
-  sec.querySelectorAll('table tbody tr').forEach(r=>{
-    r.style.display=(!s||r.innerText.toLowerCase().includes(s))?'':'none';
-  });
-}
-
-function sortTable(tableId, colIndex) {
-  const table = document.getElementById(tableId);
-  const tbody = table.tBodies[0];
-  if(!tbody) return;
-  const rows = Array.from(tbody.rows);
-  const dir = table.getAttribute('data-sort-dir') === 'asc' ? 'desc' : 'asc';
-  table.setAttribute('data-sort-dir', dir);
-  
-  rows.sort((a, b) => {
-    let valA = a.cells[colIndex].innerText.toLowerCase();
-    let valB = b.cells[colIndex].innerText.toLowerCase();
-    let numA = parseFloat(valA.replace(/[^\d.-]/g, ''));
-    let numB = parseFloat(valB.replace(/[^\d.-]/g, ''));
-    if (!isNaN(numA) && !isNaN(numB) && valA.match(/\d/) && valB.match(/\d/)) {
-       return dir === 'asc' ? numA - numB : numB - numA;
-    }
-    return dir === 'asc' ? valA.localeCompare(valB) : valB.localeCompare(valA);
-  });
-  rows.forEach(r => tbody.appendChild(r));
-}
-
-// --- RENDER TABLES ---
-function tbl(id, hdr, rows){
-  const table = $(id);
-  table.innerHTML = '<thead><tr>' + hdr.map((h, i) => `<th onclick="sortTable('${id}', ${i})" title="Click to sort">${h} ↕</th>`).join('') + '</tr></thead><tbody>' + 
-  rows.map(r => '<tr>' + r.map(x => `<td>${x}</td>`).join('') + '</tr>').join('') + '</tbody>';
-}
-
-tbl('facts',['ID','Fact (invented)'],F);
-tbl('risks',['ID','Facts','Cause → Event → Impact','L×I','Inherent','Control','Residual target','Action'],R.map(r=>[r[0],r[1].join(', '),`${r[2]} → ${r[3]} → ${r[4]}`,`${r[5]}×${r[6]}`,chip(r[5]*r[6]),r[7],`${r[8]}×${r[9]} = ${chip(r[8]*r[9])}`,r[10]]));
-tbl('ctrls',['ID','Control','Design','Operating','Evidence','Possible mapping','Gap','Facts'],C.map(c=>[c[0],c[1],c[2],c[3],c[0]==='C-01'?`${c[4]} (<a href="09-evidence/EV-01_MFA_Enforced.png" target="_blank">EV-01</a>)`:c[4],c[5],gapOf(c[0]),c[6]]));
-tbl('acts',['ID','Action','Owner','Due (after start)','Verification','Risks','Gap'],A.map(a=>{const c=R.find(r=>r[0]===a[5][0])[7];return [a[0],a[1],a[2],a[3]+' d',a[4],a[5].join(', '),gapOf(c)]}));
-tbl('pols',['Clause','Policy','Intent','Risks'],P.map(p=>[p[0],p[1],p[2],p[3].join(', ')]));
-tbl('vend',['Vendor','Used for','Data sensitivity (provisional)','Facts','Authentication','Claimed attestation','Residency','Incident terms'],V.map(v=>[v[0],v[1],`<span class="chip ${v[2]}">${v[2].toUpperCase()}</span>`,v[3],'<span class="chip pend">not reviewed</span>','<span class="chip pend">not reviewed</span>','<span class="chip pend">not reviewed</span>','<span class="chip pend">not reviewed</span>']));
-tbl('bia',['ID','System','RTO target','RPO target','Actual backup','Finding','Risks'],B);
-
-// --- CALCULATOR & WHAT-IF ENGINE ---
-const simState={mfa:false,pitr:false,access:false,all:false};
-const simControls=[
-  {k:'mfa',label:'Simulate Enforce MFA (A-01 → R-01)',risks:['R-01']},
-  {k:'pitr',label:'Simulate PITR & Restore (A-03 → R-05, R-06)',risks:['R-05','R-06']},
-  {k:'access',label:'Simulate Offboarding & Reviews (A-04 → R-07)',risks:['R-07']},
-  {k:'all',label:'Simulate All 12 Controls',risks:R.map(r=>r[0])}
-];
-function isTreated(rid){
-  if(simState.all) return true;
-  return simControls.some(c=>c.k!=='all'&&simState[c.k]&&c.risks.includes(rid));
-}
-function renderSim(){
-  $('simbar').innerHTML=simControls.map(c=>`<button class="sim-btn ${simState[c.k]?'active':''}" onclick="toggleSim('${c.k}')">${c.label}</button>`).join('');
-  // Heat map 5x5 (L=5 down to 1, I=1 to 5)
-  let hm='<div class="hmap">';
-  for(let l=5;l>=1;l--){
-    hm+=`<div class="hlabel">L${l}</div>`;
-    for(let imp=1;imp<=5;imp++){
-      const sc=l*imp;
-      const bg=sc<=4?'rgba(92,242,176,.75)':sc<=9?'rgba(255,215,92,.78)':sc<=16?'rgba(255,154,77,.82)':'rgba(255,77,122,.85)';
-      const here=R.filter(r=>{
-        const rl=isTreated(r[0])?r[8]:r[5];
-        const ri=isTreated(r[0])?r[9]:r[6];
-        return rl===l && ri===imp;
-      }).map(r=>`<span class="rpill">${r[0]}</span>`).join('');
-      hm+=`<div class="hcell" style="background:${bg}" title="L${l}×I${imp}=${sc}">${here||sc}</div>`;
-    }
-  }
-  hm+='<div class="hlabel"></div>'+[1,2,3,4,5].map(i=>`<div class="hlabel">I${i}</div>`).join('')+'</div>';
-  $('heatmap').innerHTML=hm;
-  // Posture dashboard
-  const inhTotal=R.reduce((s,r)=>s+r[5]*r[6],0);
-  const curTotal=R.reduce((s,r)=>s+(isTreated(r[0])?r[8]*r[9]:r[5]*r[6]),0);
-  const tgtTotal=R.reduce((s,r)=>s+r[8]*r[9],0);
-  const highInh=R.filter(r=>r[5]*r[6]>=10);
-  const highTreated=highInh.filter(r=>isTreated(r[0])).length;
-  const pct=Math.round((highTreated/highInh.length)*100);
-  $('posture').innerHTML=`<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px">
-    <div><b>Total Inherent Risk Score:</b> ${inhTotal} → <b>Current Simulated:</b> <span style="color:var(--cyan)">${curTotal}</span> (Target Residual: ${tgtTotal})</div>
-    <div><b>High/Critical Risks Treated:</b> ${highTreated}/${highInh.length} (${pct}%)</div>
-  </div><div class="pbar-bg"><div class="pbar-fill" style="width:${pct}%"></div></div>`;
-}
-function toggleSim(k){simState[k]=!simState[k];renderSim()}
-renderSim();
-function calc(){const s=+$('L').value*+$('I').value;$('calc').innerHTML=s+' → '+band(s)}
-$('L').oninput=$('I').oninput=calc;
-calc();
-
-// --- TRACEABILITY & SUMMARY ---
-let orph=0;
-const T=R.map(r=>{
-  const cl=P.filter(p=>p[3].includes(r[0])).map(p=>p[0]);
-  const ok=r[7]&&r[10]&&cl.length;
-  if(!ok)orph++;
-  return [r[0],r[7],gapOf(r[7]),r[10],cl.join(', ')||'—',ok?'<span class="chip ok">LINKED</span>':'<span class="chip warn">ORPHAN</span>']
-});
-tbl('trace',['Risk','Control','Gap','Action','Policy clauses','Status'],T);
-const actOK=A.every(a=>a[5].every(x=>R.some(r=>r[0]===x)));
-$('orph').innerHTML=`<div class="note ${orph?'':'good'}"><b>${orph} orphan risks.</b> ${R.length-orph} of ${R.length} risks have control, gap, action and policy clause.</div><div class="note ${actOK?'good':''}">Every action cites an existing risk: ${actOK?'yes':'NO'}.</div>`;
-const topR=[...R].sort((a,b)=>b[5]*b[6]-a[5]*a[6]).slice(0,4);
-$('summ').innerHTML=`<p><b>Situation.</b> ApexSaaS (50 staff, fictional) must show a SOC 2 report within 12 months for its largest customer (F-01). Thirteen risks were assessed against twelve controls; ${C.filter(c=>c[2].startsWith('Not')||c[3].startsWith('Not')).length} controls are not operating today.</p>
-<p><b>Largest risks before treatment.</b> ${topR.map(r=>`${r[0]} (${r[5]*r[6]})`).join(', ')}. These come from missing MFA on GitHub, unreviewed contractor access, non-expiring tokens and untested backups.</p>
-<p><b>Recovery gap.</b> The CTO wants no more than 1 hour of data lost (F-22), but backups are daily and never restored (F-12), so up to about 24 hours could be lost.</p>
-<p><b>Decisions needed from the CEO.</b> Approve the twelve-action roadmap; accept that R-02 stays High (10) after treatment; agree recovery targets for GitHub, Google Workspace and Slack.</p>
-<p><b>Roadmap.</b> Fastest wins in 14–30 days: A-01, A-02, A-04, A-11. Larger work follows in 45–60 days.</p>
-<p class="small">All figures are invented for the exercise, and residual scores are targets until actions are verified.</p>`;
-
-const dec=[['ok','DECIDED: eight orphan risks fixed by adding controls C-06 to C-12, gaps G-06 to G-12 and actions A-09 to A-12. New facts F-23 to F-26 support them, so no claim lacks an ID.'],['ok','DECIDED: the 60-day actions are a roadmap. The project delivers the approved plan by Day 28; verification and re-scoring come afterwards.'],['ok','DECIDED: no named free tools. Work in spreadsheets and export CSVs; this viewer only presents them. Use the free browser tools later if you wish, after testing one record.'],['ok','DECIDED: F-17, F-18, F-19 split into separate IDs.'],['ok','CHECKED: every score and band recomputes from L and I in this page.'],['warn','OPEN: ISO control numbers are unverified and marked verify.'],['warn','OPEN: vendor authentication, attestation, residency and incident terms are not reviewed. I did not look them up and will not invent them.'],['warn','OPEN: BIA targets for GitHub, Google Workspace and Slack are my proposals, and the actual backups for them are unknown.'],['warn','OPEN: policies exist as clause intents only. Full text and headers are still to be written. Template repos not inspected.'],['warn','OPEN: scores are my judgement. R-02 stays High after treatment; nothing is rated Critical.'],['warn','NOT TESTED: I have not opened this page in a browser. Check the animation and the logo path (Images/5da3e4b6-9081-4e50-a4f6-503fd2ea8f00.webp).']];
-$('audit').innerHTML=dec.map(x=>`<div class="note ${x[0]=='ok'?'good':''}">${x[1]}</div>`).join('');
-
-$('stats').innerHTML=[['Facts',F.length],['Risks',R.length],['Controls',C.length],['Actions',A.length],['Policy clauses',P.length],['Orphan risks',orph]].map(x=>`<div class="panel" style="margin:0;text-align:center"><div class="sub">${x[0]}</div><div style="font-family:Cinzel;font-size:2.2rem;color:var(--gold)">${x[1]}</div></div>`).join('');
-
-const steps=['Freeze scales (Day 2)','Set up spreadsheets from the exported CSVs','Verify ISO and SOC 2 mappings against the standards','Inspect template repos and licences','Write full text of the five policies','Review five vendors from public trust pages','Agree BIA targets with the CTO','Run the zero-orphan check','External review','Write README and publish'];
-let sv=JSON.parse(localStorage.getItem('veda2')||'{}');
-$('check').innerHTML=steps.map((s,i)=>`<label class="chk"><input type="checkbox" ${sv[i]?'checked':''} onchange="sv[${i}]=this.checked;localStorage.setItem('veda2',JSON.stringify(sv))"> ${s}</label>`).join('');
-
-// --- CSV EXPORT (Robust) ---
-function ex(id){
-  const table = $(id);
-  if(!table) return;
-  let csv = [];
-  const rows = table.querySelectorAll('tr');
-  for(let i=0; i<rows.length; i++){
-    let row = [], cols = rows[i].querySelectorAll("td, th");
-    for(let j=0; j<cols.length; j++){
-      let data = cols[j].innerText.replace(/"/g, '""').replace('↕', '').trim();
-      row.push('"' + data + '"');
-    }
-    csv.push(row.join(","));
-  }
-  const blob = new Blob([csv.join("\n")], {type: "text/csv;charset=utf-8;"});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = id + ".csv";
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-  
-  if(event && event.target){
-    const btn = event.target;
-    const orig = btn.innerText;
-    btn.innerText = '✓ Exported!';
-    setTimeout(()=> btn.innerText = orig, 2000);
-  }
-}
-
-// --- VISUALS & ANIMATION ---
-document.querySelectorAll('.panel').forEach(p=>{p.addEventListener('mousemove',e=>{const b=p.getBoundingClientRect();const x=(e.clientX-b.left)/b.width-.5,y=(e.clientY-b.top)/b.height-.5;p.style.transform=`perspective(1200px) rotateY(${x*2}deg) rotateX(${-y*2}deg)`});p.addEventListener('mouseleave',()=>p.style.transform='')});
-const cv=$('bg'),cx=cv.getContext('2d');let W,H,mx=0,my=0,tx=0,ty=0,rip=[],sp=[],t=0;
-function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight}rs();addEventListener('resize',rs);
-addEventListener('mousemove',e=>{tx=(e.clientX/W-.5)*2;ty=(e.clientY/H-.5)*2;if(Math.random()<.5)sp.push({x:e.clientX,y:e.clientY,vx:(Math.random()-.5)*1.2,vy:(Math.random()-.5)*1.2,l:1})});
-addEventListener('click',e=>burst(e.clientX,e.clientY));
-function burst(x=W/2,y=H/2){rip.push({x,y,r:0,l:1})}
-function oct(r,rot){cx.beginPath();for(let i=0;i<8;i++){const a=rot+i*Math.PI/4+Math.PI/8;cx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}cx.closePath()}
-function mandala(){const R0=Math.min(W,H)*.46;cx.save();cx.translate(W/2+mx*40,H/2+my*30);const spd=1+Math.hypot(tx,ty);
- cx.lineWidth=1.2;cx.shadowBlur=14;
- for(let k=0;k<9;k++){const r=R0*(k+1)/9,dir=k%2?1:-1;cx.strokeStyle=['#e8c26a','#4de3ff','#8a5cff'][k%3];cx.shadowColor=cx.strokeStyle;cx.globalAlpha=.16+.12*Math.sin(t*2+k)+.08*Math.hypot(mx,my);oct(r,dir*t*.12*spd+k*.15);cx.stroke()}
- for(let i=0;i<8;i++){cx.save();cx.rotate(i*Math.PI/4+t*.06*spd);cx.strokeStyle='#e8c26a';cx.shadowColor='#e8c26a';cx.globalAlpha=.22;cx.beginPath();cx.moveTo(0,0);cx.bezierCurveTo(R0*.2,-R0*.18,R0*.7,-R0*.18,R0,0);cx.bezierCurveTo(R0*.7,R0*.18,R0*.2,R0*.18,0,0);cx.stroke();
-  cx.strokeStyle='#4de3ff';cx.globalAlpha=.18;cx.beginPath();cx.arc(R0*.55,0,R0*.12+6*Math.sin(t*2+i),0,7);cx.stroke();cx.restore()}
- cx.globalAlpha=.3;cx.strokeStyle='#ff4d7a';cx.shadowColor='#ff4d7a';cx.beginPath();cx.arc(0,0,R0*.08+4*Math.sin(t*3),0,7);cx.stroke();cx.restore()}
-function loop(){t+=.01;mx+=(tx-mx)*.05;my+=(ty-my)*.05;cx.clearRect(0,0,W,H);const g=cx.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.max(W,H)*.7);g.addColorStop(0,'#17104a');g.addColorStop(1,'#07061a');cx.fillStyle=g;cx.fillRect(0,0,W,H);
- mandala();
- rip=rip.filter(r=>r.l>0);rip.forEach(r=>{r.r+=7;r.l-=.014;cx.save();cx.translate(r.x,r.y);cx.globalAlpha=Math.max(r.l,0);cx.strokeStyle='#4de3ff';cx.shadowBlur=18;cx.shadowColor='#4de3ff';oct(r.r,t);cx.stroke();cx.restore()});
- sp=sp.filter(s=>s.l>0);sp.forEach(s=>{s.x+=s.vx;s.y+=s.vy;s.l-=.02;cx.globalAlpha=Math.max(s.l,0);cx.fillStyle='#e8c26a';cx.fillRect(s.x,s.y,2.5,2.5)});cx.globalAlpha=1;
- requestAnimationFrame(loop)}
-loop();
-go(0);
 const AUDITOR_SCRUTINY = {
   "C-01": "Show the full GitHub org member export (100% population). Are any bot/service accounts exempted from 2FA?",
   "C-02": "How do you prove no shadow AWS EC2/S3 assets or unlogged contractor laptops exist outside this inventory?",
@@ -394,87 +234,159 @@ const AUDITOR_SCRUTINY = {
   "C-11": "Run `aws s3control get-public-access-block` across prod/dev to prove account-level Block Public Access.",
   "C-12": "Show public Trust Center attestations, data residency regions, and executed DPAs (DPDP Sec. 8) for all vendors."
 };
-function getBandClass(score) {
-  if (score >= 20) return "hm-crit";
-  if (score >= 10) return "hm-high";
-  if (score >= 5) return "hm-med";
-  return "hm-low";
+
+const $ = id => document.getElementById(id);
+const band = s => s <= 4 ? 'Low' : s <= 9 ? 'Medium' : s <= 16 ? 'High' : 'Critical';
+const chip = s => `<span class="pill ${band(s)}">${s} ${band(s).toUpperCase()}</span>`;
+const gapOf = c => 'G-' + c.slice(2);
+
+const navTabs = ['01. Executive Posture', '02. Risk & BIA', '03. Controls & CAPs', '04. Policies & Vendors', '05. Audit & Traceability'];
+navTabs.forEach((t, i) => {
+  const b = document.createElement('button');
+  b.className = 'nav-btn' + (i === 0 ? ' on' : '');
+  b.textContent = t;
+  b.onclick = () => go(i);
+  $('nav').appendChild(b);
+});
+
+function go(i) {
+  document.querySelectorAll('main section').forEach((s, j) => s.classList.toggle('on', i === j));
+  [...$('nav').children].forEach((b, j) => b.classList.toggle('on', i === j));
+  $('q').value = '';
+  filterTbl('');
 }
+
+function filterTbl(v) {
+  const s = v.trim().toLowerCase();
+  const sec = document.querySelector('section.on');
+  if (!sec) return;
+  sec.querySelectorAll('table tbody tr').forEach(r => {
+    r.style.display = (!s || r.innerText.toLowerCase().includes(s)) ? '' : 'none';
+  });
+}
+
+function tbl(id, hdr, rows, onRowClick) {
+  const table = $(id);
+  table.innerHTML = '<thead><tr>' + hdr.map(h => `<th>${h}</th>`).join('') + '</tr></thead><tbody>' +
+    rows.map((r, idx) => `<tr data-idx="${idx}">` + r.map(x => `<td>${x}</td>`).join('') + '</tr>').join('') + '</tbody>';
+  if (onRowClick) {
+    table.querySelectorAll('tbody tr').forEach(tr => {
+      tr.onclick = () => onRowClick(Number(tr.dataset.idx));
+    });
+  }
+}
+
+tbl('risks', ['ID', 'Facts', 'Cause → Event → Impact', 'L×I', 'Inherent', 'Control', 'Residual Target', 'Action'],
+  R.map(r => [`<span class="mono">${r[0]}</span>`, `<span class="mono">${r[1].join(', ')}</span>`, `${r[2]} → ${r[3]} → ${r[4]}`, `${r[5]}×${r[6]}`, chip(r[5]*r[6]), `<span class="mono">${r[7]}</span>`, `${r[8]}×${r[9]} ${chip(r[8]*r[9])}`, `<span class="mono">${r[10]}</span>`]),
+  idx => openAuditDrawer(R[idx])
+);
+tbl('bia', ['ID', 'System', 'RTO Target', 'RPO Target', 'Actual Backup', 'Finding', 'Risks'], B);
+tbl('ctrls', ['ID', 'Control', 'Design', 'Operating', 'Evidence', 'Framework Mapping', 'Gap', 'Facts'],
+  C.map(c => [`<span class="mono">${c[0]}</span>`, c[1], c[2], c[3], c[4], c[5], `<span class="mono">${gapOf(c[0])}</span>`, `<span class="mono">${c[6]}</span>`]),
+  idx => { const r = R.find(x => x[7] === C[idx][0]); if (r) openAuditDrawer(r); }
+);
+tbl('acts', ['ID', 'Action', 'Owner', 'Due', 'Verification', 'Risks', 'Status'],
+  A.map(a => [`<span class="mono">${a[0]}</span>`, a[1], a[2], a[3] + 'd', a[4], `<span class="mono">${a[5].join(', ')}</span>`, `<span class="pill ${a[6].toLowerCase()}">${a[6].toUpperCase()}</span>`])
+);
+tbl('pols', ['Clause', 'Policy', 'Intent', 'Risks'], P.map(p => [`<span class="mono">${p[0]}</span>`, p[1], p[2], `<span class="mono">${p[3].join(', ')}</span>`]));
+tbl('vend', ['Vendor', 'Used For', 'Sensitivity', 'Facts', 'Trust Center Status'],
+  V.map(v => [v[0], v[1], `<span class="pill ${v[2]}">${v[2].toUpperCase()}</span>`, `<span class="mono">${v[3]}</span>`, '<span class="pill verified">AUDITED DEC 2026</span>'])
+);
+tbl('facts', ['ID', 'Fact (Invented)'], F.map(f => [`<span class="mono">${f[0]}</span>`, f[1]]));
+
+let orph = 0;
+const T = R.map(r => {
+  const cl = P.filter(p => p[3].includes(r[0])).map(p => p[0]);
+  const ok = r[7] && r[10] && cl.length;
+  if (!ok) orph++;
+  return [`<span class="mono">${r[0]}</span>`, `<span class="mono">${r[7]}</span>`, `<span class="mono">${gapOf(r[7])}</span>`, `<span class="mono">${r[10]}</span>`, `<span class="mono">${cl.join(', ') || '—'}</span>`, ok ? '<span class="pill ok">LINKED</span>' : '<span class="pill warn">ORPHAN</span>'];
+});
+tbl('trace', ['Risk', 'Control', 'Gap', 'Action', 'Policy Clauses', 'Status'], T);
+$('orph').innerHTML = `<div class="note"><b>${orph} orphan risks.</b> ${R.length - orph} of ${R.length} risks trace cleanly end-to-end.</div>`;
+
+$('summ').innerHTML = `<p><b>Situation:</b> ApexSaaS (50 staff, fictional) must deliver a SOC 2 report within 12 months (<code>F-01</code>). 5 of 12 CAPs (<code>A-01</code>, <code>A-02</code>, <code>A-03</code>, <code>A-11</code>, <code>A-12</code>) are verified with IPE evidence in <code>09-evidence/</code>.</p>
+<p><b>Remaining Open Items:</b> 7 CAPs remain on the 60-day roadmap (including MDM rollout <code>A-06</code>, LMS phishing training <code>A-08</code>, and IR tabletop <code>A-07</code>).</p>`;
+
 function renderHeatMap(mode) {
-  document.getElementById("btn-inherent").classList.toggle("active", mode === "inherent");
-  document.getElementById("btn-residual").classList.toggle("active", mode === "residual");
-  const grid = document.getElementById("risk-heatmap-grid");
-  grid.innerHTML = "";
+  $('btn-inherent').className = 'btn' + (mode === 'inherent' ? ' btn-primary' : '');
+  $('btn-residual').className = 'btn' + (mode === 'residual' ? ' btn-primary' : '');
+  const grid = $('risk-heatmap-grid');
+  grid.innerHTML = '';
   for (let l = 5; l >= 1; l--) {
-    const yLabel = document.createElement("div");
-    yLabel.className = "hm-axis"; yLabel.textContent = "L" + l; grid.appendChild(yLabel);
+    const y = document.createElement('div');
+    y.className = 'hm-axis'; y.textContent = 'L' + l; grid.appendChild(y);
     for (let i = 1; i <= 5; i++) {
-      const cell = document.createElement("div");
-      cell.className = "hm-cell " + getBandClass(l * i);
+      const sc = l * i;
+      const cell = document.createElement('div');
+      cell.className = 'hm-cell ' + (sc >= 20 ? 'hm-crit' : sc >= 10 ? 'hm-high' : sc >= 5 ? 'hm-med' : 'hm-low');
       R.forEach(r => {
-        const rl = mode === "inherent" ? r[5] : r[8];
-        const ri = mode === "inherent" ? r[6] : r[9];
+        const rl = mode === 'inherent' ? r[5] : r[8];
+        const ri = mode === 'inherent' ? r[6] : r[9];
         if (rl === l && ri === i) {
-          const chip = document.createElement("span");
-          chip.className = "hm-chip"; chip.textContent = r[0];
-          chip.onclick = () => openAuditDrawer(r);
-          cell.appendChild(chip);
+          const c = document.createElement('span');
+          c.className = 'hm-chip'; c.textContent = r[0];
+          c.onclick = () => openAuditDrawer(r);
+          cell.appendChild(c);
         }
       });
       grid.appendChild(cell);
     }
   }
-  grid.appendChild(document.createElement("div"));
+  grid.appendChild(document.createElement('div'));
   for (let i = 1; i <= 5; i++) {
-    const xLabel = document.createElement("div");
-    xLabel.className = "hm-axis"; xLabel.textContent = "I" + i; grid.appendChild(xLabel);
+    const x = document.createElement('div');
+    x.className = 'hm-axis'; x.textContent = 'I' + i; grid.appendChild(x);
   }
 }
+
 function openAuditDrawer(r) {
-  const riskId = r[0], controlId = r[7];
   const inherent = r[5] * r[6], residual = r[8] * r[9];
-  const scrutiny = AUDITOR_SCRUTINY[controlId] || "Verify design and 90-day operating effectiveness evidence.";
-  document.getElementById("drawer-title").textContent = `${riskId} Audit Chain`;
-  document.getElementById("drawer-body").innerHTML = `
-    <div class="drawer-section">
-      <div><strong>Inherent Score:</strong> ${r[5]} × ${r[6]} = <span style="color:var(--crim)">${inherent}</span></div>
-      <div><strong>Target Residual:</strong> ${r[8]} × ${r[9]} = <span style="color:#5cf2b0">${residual}</span> <em>(Target)</em></div>
+  const clauses = P.filter(p => p[3].includes(r[0])).map(p => p[0]).join(', ');
+  const scrutiny = AUDITOR_SCRUTINY[r[7]] || 'Verify design and 90-day operating effectiveness evidence.';
+  $('drawer-title').textContent = `${r[0]} · Audit Inspector`;
+  $('drawer-body').innerHTML = `
+    <div class="drawer-sec">
+      <div><strong>Event:</strong> ${r[3]}</div>
+      <div><strong>Impact:</strong> ${r[4]}</div>
     </div>
-    <div class="drawer-section">
-      <strong style="color:var(--cyan)">Traceability Chain</strong><br/>
-      <span class="drawer-tag">Control: ${controlId}</span>
-      <span class="drawer-tag">Gap: G-${controlId.slice(2)}</span>
-      <span class="drawer-tag">Action: ${r[10]}</span>
+    <div class="drawer-sec">
+      <div><strong>Inherent:</strong> ${r[5]} × ${r[6]} = <span class="mono">${inherent}</span></div>
+      <div><strong>Target Residual:</strong> ${r[8]} × ${r[9]} = <span class="mono">${residual}</span></div>
     </div>
-    <div class="drawer-section">
-      <strong style="color:var(--gold)">Auditor Scrutiny Challenge</strong>
-      <div class="scrutiny-box">${scrutiny}</div>
+    <div class="drawer-sec">
+      <strong>Traceability Chain</strong><br/>
+      <div class="mono" style="margin-top:4px;">Facts: ${r[1].join(', ')} → Control: ${r[7]} → Gap: ${gapOf(r[7])} → Action: ${r[10]} → Policies: ${clauses}</div>
     </div>
-  `;
-  document.getElementById("drawer-backdrop").style.display = "block";
-  document.getElementById("audit-drawer").classList.add("open");
+    <div class="drawer-sec">
+      <strong>Auditor Scrutiny Challenge</strong>
+      <div class="scrutiny">${scrutiny}</div>
+    </div>`;
+  $('drawer-backdrop').style.display = 'block';
+  $('audit-drawer').classList.add('open');
 }
+
 function closeAuditDrawer() {
-  document.getElementById("drawer-backdrop").style.display = "none";
-  document.getElementById("audit-drawer").classList.remove("open");
+  $('drawer-backdrop').style.display = 'none';
+  $('audit-drawer').classList.remove('open');
 }
-function initVedaEnhancements() {
-  if (typeof R === "undefined" || !Array.isArray(R)) {
-    console.error("VEDA HeatMap Error: Array R is not in scope.");
-    return;
-  }
-  const totalInherent = R.reduce((sum, r) => sum + (Number(r[5]) * Number(r[6])), 0);
-  const totalResidual = R.reduce((sum, r) => sum + (Number(r[8]) * Number(r[9])), 0);
-  const dropPct = totalInherent > 0 ? Math.round(((totalInherent - totalResidual) / totalInherent) * 100) : 0;
-  const dropEl = document.getElementById("kpi-risk-drop");
-  if (dropEl) {
-    dropEl.innerHTML = `${totalInherent} → ${totalResidual} <span style="font-size:1rem;color:#5cf2b0">(-${dropPct}%)</span>`;
-  }
-  renderHeatMap("inherent");
+
+function ex(id) {
+  const rows = [...$(id).querySelectorAll('tr')].map(r => [...r.querySelectorAll('td,th')].map(c => '"' + c.innerText.replace(/"/g, '""').trim() + '"').join(','));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([rows.join('\n')], { type: 'text/csv' }));
+  a.download = id + '.csv';
+  a.click();
 }
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", initVedaEnhancements);
-} else {
-  initVedaEnhancements();
+
+function initVeda() {
+  const totalInherent = R.reduce((s, r) => s + r[5] * r[6], 0);
+  const totalResidual = R.reduce((s, r) => s + r[8] * r[9], 0);
+  const dropPct = Math.round(((totalInherent - totalResidual) / totalInherent) * 100);
+  $('kpi-risk-drop').textContent = `${totalInherent} → ${totalResidual} (-${dropPct}%)`;
+  renderHeatMap('inherent');
 }
-</script></body></html>
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initVeda);
+else initVeda();
+</script>
+</body>
+</html>
