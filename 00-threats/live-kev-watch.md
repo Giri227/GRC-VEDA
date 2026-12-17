@@ -1,7 +1,7 @@
 # Live Threat Intelligence Watch (CISA KEV Stack Filter)
 
-- **Source Feed:** CISA Known Exploited Vulnerabilities (Catalog `2026.12.16`)
-- **Last Synced (UTC):** `2026-12-17`
+- **Source Feed:** CISA Known Exploited Vulnerabilities (Catalog `2026.12.17`)
+- **Last Synced (UTC):** `2026-12-18`
 - **Filter Window:** Last 120 days · Strictly scoped to ApexSaaS Stack (`AWS`, `PostgreSQL`, `GitHub`, `Slack`, `Google`, `Zoom`, `Linux`)
 - **Active Stack Matches:** `14`
 

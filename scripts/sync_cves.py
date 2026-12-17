@@ -97,7 +97,12 @@ def sync_kev():
     with open(OUT_FILE, "w", encoding="utf-8") as f:
         f.write("\n".join(lines))
 
-    print(f"✅ Synced CISA KEV ({catalog_ver}): {len(matches)} matches written to 00-threats/live-kev-watch.md")
+    json_dir = os.path.join(ROOT, "data")
+    os.makedirs(json_dir, exist_ok=True)
+    with open(os.path.join(json_dir, "live_cves.json"), "w", encoding="utf-8") as jf:
+        json.dump({"catalog_version": catalog_ver, "synced_utc": today_str, "matches": matches}, jf, indent=2)
+
+    print(f"✅ Synced CISA KEV ({catalog_ver}): {len(matches)} matches written to 00-threats/live-kev-watch.md & data/live_cves.json")
 
 if __name__ == "__main__":
     sync_kev()
