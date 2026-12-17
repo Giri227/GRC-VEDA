@@ -14,7 +14,7 @@ Unlike static spreadsheet portfolios, this repository enforces **Markdown as the
 - **Zero-Orphan Traceability Engine:** Enforces strict relational links across `Fact (F-xx) → Risk (R-xx) → Control (C-xx) → Gap (G-xx) → Action (A-xx) → Policy Clause (P-xx.y)`.
 - **Compliance-as-Code CI/CD (`scripts/` + GitHub Actions):** Automatically validates ID integrity (`check_ids.py`), arithmetic risk math (`check_links.py`), HTML viewer sync (`check_viewer.py`), and policy/exception expiration deadlines (`check_expiry.py`) on every push.
 - **Threat-Informed Risk Sync (`scripts/sync_cves.py`):** Daily GitHub Action pulling CISA's KEV catalog, filtered strictly to ApexSaaS's stack (`AWS`, `PostgreSQL`, `GitHub`, `Slack`, `Google`, `Zoom`, `Linux`) and mapped to active Risk/Control IDs (`00-threats/live-kev-watch.md`).
-- **Audit-Grade IPE Evidence (`09-evidence/`):** CLI-extracted verification artifacts with System of Record, query commands, timestamps, and population completeness checks (`5 / 12` CAPs verified; `7` tracked on the 60-day roadmap).
+- **Audit-Grade IPE Evidence (`09-evidence/`):** CLI-extracted verification artifacts with System of Record, query commands, timestamps, and population completeness checks (`10 / 12` CAPs verified; `2` open on the Q1 2027 roadmap: `A-06`, `A-08`).
 - **Risk Appetite, SoD & Exception Governance:** Includes formal Risk Appetite escalation thresholds, a Segregation of Duties matrix, a time-bound Exception Register (`08-exceptions/`), and a documented Decision Log.
 
 ## Quick Start for Reviewers
