@@ -308,7 +308,7 @@ tbl('risks', ['ID', 'Facts', 'Cause → Event → Impact', 'L×I', 'Inherent', '
   idx => openAuditDrawer(R[idx])
 );
 tbl('bia', ['ID', 'System', 'RTO Target', 'RPO Target', 'Actual Backup', 'Finding', 'Risks'], B);
-tbl('ctrls', ['ID', 'Control', 'Design', 'Operating', 'Evidence', 'Framework Mapping', 'Gap', 'Facts'],
+tbl('ctrls', ['ID', 'Control', 'Design', 'Baseline (Day 0)', 'Evidence', 'Framework Mapping', 'Gap', 'Facts'],
   C.map(c => [`<span class="mono">${c[0]}</span>`, c[1], c[2], c[3], c[4], c[5], `<span class="mono">${gapOf(c[0])}</span>`, `<span class="mono">${c[6]}</span>`]),
   idx => { const r = R.find(x => x[7] === C[idx][0]); if (r) openAuditDrawer(r); }
 );
@@ -333,8 +333,8 @@ const T = R.map(r => {
 tbl('trace', ['Risk', 'Control', 'Gap', 'Action', 'Policy Clauses', 'Status'], T);
 $('orph').innerHTML = `<div class="note"><b>${orph} orphan risks.</b> ${R.length - orph} of ${R.length} risks trace cleanly end-to-end.</div>`;
 
-$('summ').innerHTML = `<p><b>Situation:</b> ApexSaaS (50 staff, fictional) must deliver a SOC 2 report within 12 months (<code>F-01</code>). 5 of 12 CAPs (<code>A-01</code>, <code>A-02</code>, <code>A-03</code>, <code>A-11</code>, <code>A-12</code>) are verified with IPE evidence in <code>09-evidence/</code>.</p>
-<p><b>Remaining Open Items:</b> 7 CAPs remain on the 60-day roadmap (including MDM rollout <code>A-06</code>, LMS phishing training <code>A-08</code>, and IR tabletop <code>A-07</code>).</p>`;
+$('summ').innerHTML = `<p><b>Situation:</b> ApexSaaS (50 staff, fictional) must deliver a SOC 2 report within 12 months (<code>F-01</code>). 10 of 12 CAPs are verified with IPE evidence in <code>09-evidence/</code>.</p>
+<p><b>Remaining Open Items:</b> 2 open Q1 2027 items remain (<code>A-06</code> MDM rollout under active exception <code>EX-02</code>, and <code>A-08</code> phishing simulation).</p>`;
 
 function renderHeatMap(mode) {
   $('btn-inherent').className = 'btn' + (mode === 'inherent' ? ' btn-primary' : '');

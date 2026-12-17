@@ -16,7 +16,7 @@ STACK_RULES = [
     {"keywords": ["postgresql", "postgres"], "risk": "R-05", "control": "C-03"},
     {"keywords": ["github"], "risk": "R-01", "control": "C-01"},
     {"keywords": ["slack"], "risk": "R-10", "control": "C-09"},
-    {"keywords": ["google", "chrome", "workspace"], "risk": "R-03", "control": "C-07"},
+    {"keywords": ["google chrome", "google workspace"], "risk": "R-03", "control": "C-07"},
     {"keywords": ["zoom"], "risk": "R-13", "control": "C-12"},
     {"keywords": ["linux", "ubuntu", "debian", "kernel"], "risk": "R-03", "control": "C-07"},
 ]
