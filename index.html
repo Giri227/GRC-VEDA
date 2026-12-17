@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self';" />
   <title>VEDA · ApexSaaS CISO Command Console</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
   <style>
@@ -127,6 +128,9 @@
     </header>
 
     <main class="content">
+      <div class="note" style="margin-top:0;margin-bottom:1.1rem;border-left-color:var(--amber);background:rgba(245,158,11,0.08);">
+        <strong>CONFIDENTIALITY &amp; PUBLIC SANITIZATION NOTICE (OPSEC):</strong> This console runs on sanitized synthetic simulation data for a fictional company (ApexSaaS). In production enterprise Trust Centers, internal architecture blueprints, unverified control gaps, and open CAP due dates are gated behind NDA.
+      </div>
       <!-- 01. Executive Posture -->
       <section id="t0" class="on">
         <div class="kpi-grid">
@@ -396,7 +400,27 @@ function initVeda() {
   fetch('data/live_cves.json').then(r => r.json()).then(d => {
     $('kev-meta').textContent = `Catalog ${d.catalog_version} · ${d.matches.length} Matches`;
     const tb = $('kev-table').querySelector('tbody');
-    tb.innerHTML = d.matches.length ? d.matches.map(m => `<tr><td class="mono">${m.cve}</td><td>${m.date_added}</td><td>${m.vendor} — ${m.product}</td><td class="mono">${m.risk}</td><td class="mono">${m.control}</td><td>${m.due_date}</td></tr>`).join('') : '<tr><td colspan="6">No matches in last 120 days.</td></tr>';
+    tb.textContent = '';
+    if (!d.matches.length) {
+      const tr = document.createElement('tr');
+      const td = document.createElement('td');
+      td.colSpan = 6;
+      td.textContent = 'No matches in last 120 days.';
+      tr.appendChild(td);
+      tb.appendChild(tr);
+      return;
+    }
+    d.matches.forEach(m => {
+      const tr = document.createElement('tr');
+      const cells = [m.cve, m.date_added, `${m.vendor} — ${m.product}`, m.risk, m.control, m.due_date];
+      cells.forEach((val, idx) => {
+        const td = document.createElement('td');
+        if (idx === 0 || idx === 3 || idx === 4) td.className = 'mono';
+        td.textContent = val;
+        tr.appendChild(td);
+      });
+      tb.appendChild(tr);
+    });
   }).catch(() => { $('kev-meta').textContent = 'Run via HTTP/Pages to load JSON'; });
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initVeda);
