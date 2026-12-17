@@ -9,12 +9,12 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #f8fafc;
+      --bg: #f1f5f9;
       --surface: #ffffff;
-      --surface-2: #f1f5f9;
+      --surface-2: #f8fafc;
       --border: #e2e8f0;
       --text: #0f172a;
-      --muted: #475569;
+      --muted: #64748b;
       --accent: #0f766e;
       --accent-soft: #ccfbf1;
       --emerald: #047857;
@@ -23,6 +23,7 @@
       --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
       --sans: 'DM Sans', system-ui, -apple-system, sans-serif;
       --radius: 6px;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     }
     * { box-sizing: border-box; }
     html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 14px; line-height: 1.55; }
@@ -50,9 +51,9 @@
     .nav-btn:focus-visible, .btn:focus-visible, .search-input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
     .topbar {
-      position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,0.92); backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border); padding: 0.85rem 1.5rem;
-      display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+      position: sticky; top: 0; z-index: 20; height: 56px; background: rgba(255,255,255,0.95); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border); padding: 0 1.5rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
     }
     .search-input {
       width: 100%; max-width: 380px; background: var(--bg); color: var(--text);
@@ -71,22 +72,23 @@
     .content { padding: 1.5rem; max-width: 1280px; width: 100%; }
     section { display: none; }
     section.on { display: block; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1.25rem; overflow-x: auto; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1.25rem; overflow-x: auto; box-shadow: var(--shadow); }
     .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem; gap: 0.75rem; flex-wrap: wrap; }
     h2 { margin: 0; font-size: 1rem; font-weight: 600; color: var(--text); letter-spacing: -0.01em; }
     .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
-    .kpi { background: var(--surface); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: var(--radius); padding: 1rem 1.1rem; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: var(--radius); padding: 1rem 1.15rem; box-shadow: var(--shadow); }
     .kpi.danger { border-top-color: var(--coral); }
     .kpi.warn { border-top-color: var(--amber); }
     .kpi.good { border-top-color: var(--emerald); }
-    .kpi-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 600; }
-    .kpi-val { font-size: 1.45rem; font-weight: 700; margin: 0.3rem 0; font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--text); }
+    .kpi-top { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+    .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 26px; font-weight: 700; margin: 0.35rem 0 0.2rem; font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--text); line-height: 1.2; }
     .kpi-sub { font-size: 0.78rem; color: var(--muted); }
     .posture-split { display: grid; grid-template-columns: 1.15fr 1fr; gap: 1.25rem; align-items: start; }
     table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-    th { text-align: left; padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--border); background: var(--surface-2); color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; cursor: pointer; user-select: none; position: sticky; top: 0; }
+    th { text-align: left; padding: 10px 16px; border-bottom: 1px solid var(--border); background: var(--surface-2); color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; cursor: pointer; user-select: none; position: sticky; top: 0; }
     th:hover { color: var(--accent); }
-    td { padding: 0.65rem 0.75rem; border-bottom: 1px solid var(--border); vertical-align: top; color: var(--text); }
+    td { padding: 12px 16px; border-bottom: 1px solid var(--border); vertical-align: top; color: var(--text); }
     tbody tr { cursor: pointer; transition: background 0.15s ease; }
     tbody tr:hover td { background: var(--surface-2); }
     .mono { font-family: var(--mono); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
@@ -97,17 +99,18 @@
     .hm-grid { display: grid; grid-template-columns: 36px repeat(5, 1fr); gap: 4px; max-width: 100%; }
     .hm-axis { display: flex; align-items: center; justify-content: center; font-size: 0.74rem; font-weight: 600; color: var(--muted); font-family: var(--mono); }
     .hm-cell { min-height: 52px; border-radius: 4px; padding: 4px; display: flex; flex-wrap: wrap; gap: 3px; align-content: flex-start; border: 1px solid rgba(15,23,42,0.06); }
-    .hm-low { background: #ecfdf5; }
-    .hm-med { background: #fefce8; }
-    .hm-high { background: #fff7ed; }
-    .hm-crit { background: #fff1f2; }
-    .hm-chip { background: var(--surface); color: var(--text); border: 1px solid #cbd5e1; font-size: 0.7rem; font-weight: 600; padding: 2px 6px; border-radius: 4px; cursor: pointer; font-family: var(--mono); transition: border-color 0.15s ease, color 0.15s ease; }
+    .hm-low { background: #dcfce7; }
+    .hm-med { background: #fef3c7; }
+    .hm-high { background: #ffedd5; }
+    .hm-crit { background: #ffe4e6; }
+    .hm-chip { background: var(--surface); color: var(--text); border: 1px solid #cbd5e1; font-size: 0.7rem; font-weight: 700; padding: 2px 6px; border-radius: 4px; cursor: pointer; font-family: var(--mono); transition: border-color 0.15s ease, color 0.15s ease; }
     .hm-chip:hover { border-color: var(--accent); color: var(--accent); }
-    .drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.35); z-index: 90; }
+    .drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.25); z-index: 90; }
     .drawer { position: fixed; top: 0; right: -460px; width: 440px; max-width: 92vw; height: 100vh; background: var(--surface); border-left: 1px solid var(--border); z-index: 100; transition: right 0.22s ease; padding: 1.5rem; overflow-y: auto; }
     .drawer.open { right: 0; }
     .drawer-sec { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); }
-    .scrutiny { background: #fffbeb; border-left: 3px solid var(--amber); padding: 0.75rem; border-radius: 4px; font-size: 0.83rem; margin-top: 0.5rem; color: #78350f; }
+    .scrutiny { background: var(--surface-2); border-left: 3px solid var(--accent); padding: 0.75rem; border-radius: 4px; font-size: 0.83rem; margin-top: 0.5rem; color: var(--text); }
+    .opsec-bar { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; padding: 0.6rem 0.9rem; border-radius: var(--radius); margin-bottom: 1.1rem; font-size: 0.82rem; }
     .note { border-left: 3px solid var(--accent); background: #f0fdfa; padding: 0.65rem 0.9rem; border-radius: 4px; margin-top: 0.75rem; font-size: 0.83rem; color: #134e4a; }
     @media (max-width: 1024px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .posture-split { grid-template-columns: 1fr; } }
     @media (max-width: 768px) { .app-shell { flex-direction: column; } .sidebar { width: 100%; height: auto; position: static; } .kpi-grid { grid-template-columns: 1fr; } }
@@ -145,16 +148,16 @@
     </header>
 
     <main class="content">
-      <div class="note" style="margin-top:0;margin-bottom:1.1rem;border-left-color:var(--amber);background:rgba(245,158,11,0.08);">
+      <div class="opsec-bar">
         <strong>CONFIDENTIALITY &amp; PUBLIC SANITIZATION NOTICE (OPSEC):</strong> This console runs on sanitized synthetic simulation data for a fictional company (ApexSaaS). In production enterprise Trust Centers, internal architecture blueprints, unverified control gaps, and open CAP due dates are gated behind NDA.
       </div>
       <!-- 01. Executive Posture -->
       <section id="t0" class="on">
         <div class="kpi-grid">
-          <div class="kpi good"><div class="kpi-label">Operating Effectiveness</div><div class="kpi-val">10 / 12</div><div class="kpi-sub">10 verified with IPE evidence · 2 in progress (A-06, A-08)</div></div>
-          <div class="kpi warn"><div class="kpi-label">Risk Exposure Drop</div><div class="kpi-val" id="kpi-risk-drop">164 → 94 (-43%)</div><div class="kpi-sub">Inherent → Target Residual</div></div>
-          <div class="kpi warn"><div class="kpi-label">Open Remediation (CAPs)</div><div class="kpi-val">2 Open</div><div class="kpi-sub">Q1 2027 Rollout (A-06 MDM, A-08 Phishing)</div></div>
-          <div class="kpi good"><div class="kpi-label">CI &amp; Traceability</div><div class="kpi-val">100%</div><div class="kpi-sub">13 Risks · 20 Clauses · 0 Orphans</div></div>
+          <div class="kpi good"><div class="kpi-top"><span class="kpi-label">Operating Effectiveness</span><span class="pill ok">83.3% VERIFIED</span></div><div class="kpi-val">10 / 12</div><div class="kpi-sub">10 verified with IPE · 2 in progress (A-06, A-08)</div></div>
+          <div class="kpi warn"><div class="kpi-top"><span class="kpi-label">Risk Exposure Drop</span><span class="kpi-pill pill warn">TARGET</span></div><div class="kpi-val" id="kpi-risk-drop">164 → 94 (-43%)</div><div class="kpi-sub">Inherent → Target Residual</div></div>
+          <div class="kpi warn"><div class="kpi-top"><span class="kpi-label">Open Remediation (CAPs)</span><span class="pill open">2 ACTION REQ</span></div><div class="kpi-val">2 Open</div><div class="kpi-sub">Q1 2027 Rollout (A-06 MDM, A-08 Phishing)</div></div>
+          <div class="kpi good"><div class="kpi-top"><span class="kpi-label">CI &amp; Traceability</span><span class="pill ok">0 ORPHANS</span></div><div class="kpi-val">100%</div><div class="kpi-sub">13 Risks · 20 Clauses · 4 CI Gates</div></div>
         </div>
         <div class="posture-split">
           <div class="card">
