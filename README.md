@@ -19,3 +19,8 @@ Unlike static spreadsheet portfolios, this repository enforces **Markdown as the
 
 ## Quick Start for Reviewers
 See **[HOW-TO-REVIEW.md](HOW-TO-REVIEW.md)** for a 60-second walkthrough of the live dashboard, traceability matrix, and CI gates.
+
+## Author
+**Giridhar Pai**
+- LinkedIn: https://www.linkedin.com/in/giridharpai227/
+- Email: giridharpai22@gmail.com
