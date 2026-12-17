@@ -1,12 +1,13 @@
 # Live Threat Intelligence Watch (CISA KEV Stack Filter)
 
-- **Source Feed:** CISA Known Exploited Vulnerabilities (Catalog `2026.12.15`)
-- **Last Synced (UTC):** `2026-12-16`
+- **Source Feed:** CISA Known Exploited Vulnerabilities (Catalog `2026.12.16`)
+- **Last Synced (UTC):** `2026-12-17`
 - **Filter Window:** Last 120 days · Strictly scoped to ApexSaaS Stack (`AWS`, `PostgreSQL`, `GitHub`, `Slack`, `Google`, `Zoom`, `Linux`)
-- **Active Stack Matches:** `13`
+- **Active Stack Matches:** `14`
 
 | CVE ID | Date Added | Vendor / Product | Linked Risk | Linked Control | CISA Due Date | Ransomware |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **CVE-2024-3157** | 2026-12-16 | Google — Chromium | R-03 | C-07 | 2026-12-30 | Unknown |
 | **CVE-2026-142119** | 2026-12-15 | ONLYOFFICE — Workspace | R-03 | C-07 | 2026-12-18 | Unknown |
 | **CVE-2026-52910** | 2026-12-09 | Linux — Kernel | R-03 | C-07 | 2026-12-12 | Unknown |
 | **CVE-2026-125350** | 2026-11-10 | Google — Chromium | R-03 | C-07 | 2026-11-24 | Unknown |
